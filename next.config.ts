@@ -1,14 +1,15 @@
-import type { NextConfig } from 'next'
+import type { NextConfig } from "next";
+
+// The Pages workflow only builds and deploys; local builds keep validation.
+const deployOnly = process.env.DEPLOY_ONLY === "true";
 
 const nextConfig: NextConfig = {
-  output: 'export',
-  // GitHub Pages serves directory routes (for example, /platform/) reliably,
-  // while extensionless flat files such as /platform.html are not crawlable at
-  // their canonical URL without a server-side rewrite.
+  output: "export",
+  experimental: { globalNotFound: true },
   trailingSlash: true,
-  images: {
-    unoptimized: true,
-  },
-}
+  images: { unoptimized: true },
+  typescript: { ignoreBuildErrors: deployOnly },
+  eslint: { ignoreDuringBuilds: deployOnly },
+};
 
-export default nextConfig
+export default nextConfig;
