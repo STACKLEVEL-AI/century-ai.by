@@ -3,6 +3,11 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import ts from "typescript";
 
+// Authored route templates live outside Next's app router. Every public
+// language, including the default language, is compiled from these sources.
+export const templateRoot = "src/templates/app";
+export const retiredLocaleCodes = ["en", "de", "pl", "uk", "fr", "it", "es", "sr", "nl", "ro", "cs"];
+
 export const sharedFiles = new Set([
   "src/components/Document.tsx", "src/components/LanguageSwitcher.tsx",
   "src/components/FooterBrand.tsx", "src/lib/i18n.ts", "src/lib/routes.ts",
@@ -69,7 +74,7 @@ export async function filesIn(directory) {
 }
 
 export async function sourceFiles(root) {
-  return (await Promise.all(["src/app/(en)", "src/components", "src/lib"].map(folder => filesIn(path.join(root, folder)))))
+  return (await Promise.all([templateRoot, "src/components", "src/lib"].map(folder => filesIn(path.join(root, folder)))))
     .flat().map(filename => slash(path.relative(root, filename)))
     .filter(filename => /\.tsx?$/.test(filename) && !sharedFiles.has(filename)).sort();
 }
@@ -183,7 +188,8 @@ export function svgMessages(source) {
 }
 
 export async function assetSources(root, localeCodes) {
-  const generated = new Set(localeCodes);
+  // Old generated assets must not become source input when a locale is removed.
+  const generated = new Set([...localeCodes, ...retiredLocaleCodes]);
   const result = new Map();
   for (const absolute of await filesIn(path.join(root, "public/media"))) {
     const filename = slash(path.relative(root, absolute));

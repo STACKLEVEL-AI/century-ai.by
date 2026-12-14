@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { defaultLocale, localeSettings, localeForPath, localizedPath, type Locale } from "@/lib/i18n";
 import styles from "./Header.module.css";
 
-// Menu priority is independent of the shared locale registry order.
-const menuLocales: readonly Locale[] = ["en", "de", "fr", "be", "es", "it", "nl", "pl", "cs", "ro", "sr", "uk"];
+// Russian is the primary language; Belarusian is the only alternate.
+const menuLocales: readonly Locale[] = ["ru", "be"];
 
 /** Native links also work before hydration; the language is stored in the URL. */
 export default function LanguageSwitcher({ locale: providedLocale }: { locale?: Locale } = {}) {

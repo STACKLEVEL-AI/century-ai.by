@@ -27,7 +27,7 @@ export function localizedPath(path: string, locale: Locale): string {
   return (locale === defaultLocale ? pathname : `/${locale}${pathname}`) + match[2];
 }
 
-export function englishPath(pathname: string): string {
+export function defaultPath(pathname: string): string {
   return localizedPath(pathname, defaultLocale);
 }
 

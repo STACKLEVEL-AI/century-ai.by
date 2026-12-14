@@ -22,10 +22,10 @@ async function expectWithinViewport(page: Page, element: Locator) {
 test("Desktop dropdowns stay reachable on hover and only one group is open", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const navigation = page.getByRole("navigation", { name: "Main navigation", exact: true });
-  const platform = group(page, navigation, "Platform");
-  const industries = group(page, navigation, "Industries");
-  const company = group(page, navigation, "Company");
+  const navigation = page.getByRole("navigation", { name: "Основная навигация", exact: true });
+  const platform = group(page, navigation, "Платформа");
+  const industries = group(page, navigation, "Отрасли");
+  const company = group(page, navigation, "Компания");
 
   const platformTrigger = platform.locator(":scope > summary");
   await platformTrigger.hover();
@@ -54,8 +54,8 @@ test("Desktop dropdowns stay reachable on hover and only one group is open", asy
 test("Keyboard focus keeps a dropdown open and Escape restores its trigger", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/platform/");
-  const navigation = page.getByRole("navigation", { name: "Main navigation", exact: true });
-  const platform = group(page, navigation, "Platform");
+  const navigation = page.getByRole("navigation", { name: "Основная навигация", exact: true });
+  const platform = group(page, navigation, "Платформа");
   const trigger = platform.locator(":scope > summary");
   await trigger.focus();
   await page.keyboard.press("Enter");
@@ -81,16 +81,16 @@ test("Mobile accordion switches groups, scrolls to its links and closes with Esc
   const menu = page.locator("[data-mobile-navigation]");
   const trigger = menu.locator(":scope > summary");
   await trigger.click();
-  const navigation = page.getByRole("navigation", { name: "Mobile navigation", exact: true });
+  const navigation = page.getByRole("navigation", { name: "Мобильная навигация", exact: true });
   await expect(navigation).toBeVisible();
-  const platform = group(page, navigation, "Platform");
-  const industries = group(page, navigation, "Industries");
+  const platform = group(page, navigation, "Платформа");
+  const industries = group(page, navigation, "Отрасли");
   await platform.locator(":scope > summary").click();
   await expect(platform).toHaveAttribute("open", "");
   await industries.locator(":scope > summary").click();
   await expect(industries).toHaveAttribute("open", "");
   await expect(platform).not.toHaveAttribute("open");
-  const airlines = industries.getByRole("link", { name: /^Airlines\b/ });
+  const airlines = industries.getByRole("link", { name: /^Авиакомпании/u });
   await airlines.scrollIntoViewIfNeeded();
   await expect(airlines).toBeInViewport();
   await expectWithinViewport(page, airlines);
@@ -111,10 +111,10 @@ test("Navigation remains usable without JavaScript", async ({ browser }) => {
     const page = await context.newPage();
     await page.goto("/industries/insurance/");
     await page.locator("[data-mobile-navigation] > summary").click();
-    const navigation = page.getByRole("navigation", { name: "Mobile navigation", exact: true });
-    const industries = group(page, navigation, "Industries");
+    const navigation = page.getByRole("navigation", { name: "Мобильная навигация", exact: true });
+    const industries = group(page, navigation, "Отрасли");
     await industries.locator(":scope > summary").click();
-    await industries.getByRole("link", { name: /^Telecommunications\b/ }).click();
+    await industries.getByRole("link", { name: /^Телекоммуникации/u }).click();
     await expect(page).toHaveURL(`${ORIGIN}/industries/telecommunication/`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   } finally {
@@ -128,11 +128,11 @@ test("Shared header fits each page variant and menu links resolve locally", asyn
     for (const route of ["/", "/platform/", "/industries/insurance/"]) {
       await page.goto(route);
       const header = page.locator("[data-site-header]");
-      await expectWithinViewport(page, header.getByRole("link", { name: "Century home", exact: true }));
-      await expectWithinViewport(page, header.getByRole("link", { name: "Get in touch", exact: true }));
+      await expectWithinViewport(page, header.getByRole("link", { name: "Главная Century", exact: true }));
+      await expectWithinViewport(page, header.getByRole("link", { name: "Связаться с нами", exact: true }));
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
       await page.evaluate(() => window.scrollTo({ top: 500, behavior: "instant" }));
-      await expect(header.getByRole("link", { name: "Century home", exact: true })).toBeInViewport();
+      await expect(header.getByRole("link", { name: "Главная Century", exact: true })).toBeInViewport();
     }
   }
 

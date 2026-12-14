@@ -1,91 +1,32 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { guideCountLabel, languageAlternates, localizedPath } from "../src/lib/i18n";
 import localeRegistry from "../src/locales/config.json";
 
 const ORIGIN = "http://127.0.0.1:4173";
 const SITE = "https://century-ai.eu";
 const TELEGRAM = "https://t.me/vitalibakhmat";
-type Language = keyof typeof localeRegistry.locales;
-const LANGUAGES = Object.keys(localeRegistry.locales) as Language[];
+type Language = "ru" | "be";
+const LANGUAGES: readonly Language[] = ["ru", "be"];
 const LOCALE_SETTINGS = {
-  en: { ...localeRegistry.locales.en, navigation: ["Main navigation", "Footer navigation"], screenshot: /^Open .+ screenshot$/ },
-  de: { ...localeRegistry.locales.de, navigation: ["Hauptnavigation", "Fußnavigation"], screenshot: /^Screenshot .+ öffnen$/u },
-  pl: { ...localeRegistry.locales.pl, navigation: ["Nawigacja główna", "Nawigacja w stopce"], screenshot: /^Otwórz zrzut ekranu „.+”$/u },
-  uk: { ...localeRegistry.locales.uk, navigation: ["Головна навігація", "Навігація в нижній частині сторінки"], screenshot: /^Відкрити знімок екрана «.+»$/u },
-  fr: { ...localeRegistry.locales.fr, navigation: ["Navigation principale", "Navigation du pied de page"], screenshot: /^Voir la capture .+ en taille réelle$/u },
-  es: { ...localeRegistry.locales.es, navigation: ["Navegación principal", "Navegación del pie de página"], screenshot: /^Ver .+ a tamaño completo$/u },
+  ru: { ...localeRegistry.locales.ru, navigation: ["Основная навигация", "Навигация в подвале сайта"], screenshot: /^Открыть скриншот: .+$/u },
   be: { ...localeRegistry.locales.be, navigation: ["Асноўная навігацыя", "Навігацыя ўнізе старонкі"], screenshot: /^Адкрыць здымак экрана: .+$/u },
-  it: { ...localeRegistry.locales.it, navigation: ["Navigazione principale", "Navigazione nel piè di pagina"], screenshot: /^Apri la schermata .+$/u },
-  sr: { ...localeRegistry.locales.sr, navigation: ["Glavna navigacija", "Navigacija u podnožju"], screenshot: /^Otvorite snimak ekrana: .+$/u },
-  nl: { ...localeRegistry.locales.nl, navigation: ["Hoofdnavigatie", "Voettekstnavigatie"], screenshot: /^Screenshot van .+ openen$/u },
-  ro: { ...localeRegistry.locales.ro, navigation: ["Navigare principală", "Navigare în subsol"], screenshot: /^Deschideți captura de ecran .+$/u },
-  cs: { ...localeRegistry.locales.cs, navigation: ["Hlavní navigace", "Navigace v zápatí"], screenshot: /^Otevřít snímek obrazovky: .+$/u },
 };
 const INTERACTIONS = {
-  ro: {
-    name: "Romanian", contents: "Cuprinsul ghidului", mobileNavigation: "Navigare mobilă", home: "Pagina principală Century",
-    filter: "Filtrați ghidurile după categorie", categories: ["Primii pași", "Cunoștințe", "Fluxuri de lucru", "Implementare"],
-    allGuides: "Toate ghidurile", allCount: "4 ghiduri de explorat", categoryCount: (category: string) => `1 ghid din categoria „${category}”`,
-    installation: "Ce stabilim înainte de instalare", identity: "Identitate și date", securityQuestion: /Se poate conecta Century/,
-  },
-  cs: {
-    name: "Czech", contents: "Obsah průvodce", mobileNavigation: "Mobilní navigace", home: "Úvodní stránka Century",
-    filter: "Filtrovat průvodce podle kategorie", categories: ["Začínáme", "Znalosti", "Pracovní postupy", "Implementace"],
-    allGuides: "Všechny průvodce", allCount: "4 průvodci k prozkoumání", categoryCount: (category: string) => `1 průvodce v kategorii „${category}“`,
-    installation: "Co dohodneme před instalací", identity: "Identita a data", securityQuestion: /Může /,
-  },
-  es: {
-    name: "Spanish", contents: "Contenido de la guía", mobileNavigation: "Navegación móvil", home: "Inicio de Century",
-    filter: "Filtrar guías por categoría", categories: ["Primeros pasos", "Conocimiento", "Flujos de trabajo", "Despliegue"],
-    allGuides: "Todas las guías", allCount: "4 guías para descubrir", categoryCount: (category: string) => `1 guía en la categoría «${category}»`,
-    installation: "Qué acordamos antes de la instalación", identity: "Identidad y datos", securityQuestion: /¿Puede mantenerse/,
-  },
-  fr: {
-    name: "French", contents: "Sommaire du guide", mobileNavigation: "Navigation mobile", home: "Accueil Century",
-    filter: "Filtrer les guides par catégorie", categories: ["Premiers pas", "Connaissances", "Processus", "Déploiement"],
-    allGuides: "Tous les guides", allCount: "4 guides à découvrir", categoryCount: (category: string) => `1 guide dans la catégorie « ${category} »`,
-    installation: "Ce que nous définissons avant l’installation", identity: "Identité et données", securityQuestion: /Le traitement/,
-  },
-  pl: {
-    name: "Polish", contents: "Spis treści poradnika", mobileNavigation: "Nawigacja mobilna", home: "Century — strona główna",
-    filter: "Filtruj poradniki według kategorii", categories: ["Pierwsze kroki", "Wiedza", "Przepływy pracy", "Wdrożenie"],
-    allGuides: "Wszystkie poradniki", allCount: "4 poradniki do odkrycia", categoryCount: (category: string) => `1 poradnik w kategorii „${category}”`,
-    installation: "Co uzgadniamy przed instalacją", identity: "Tożsamość i dane", securityQuestion: /Czy Century/,
-  },
-  uk: {
-    name: "Ukrainian", contents: "Зміст посібника", mobileNavigation: "Мобільна навігація", home: "Головна сторінка Century",
-    filter: "Фільтрувати посібники за категорією", categories: ["Перші кроки", "Знання", "Робочі процеси", "Розгортання"],
-    allGuides: "Усі посібники", allCount: "4 посібники для ознайомлення", categoryCount: (category: string) => `1 посібник у категорії «${category}»`,
-    installation: "Що узгоджуємо перед установленням", identity: "Ідентифікація користувачів і дані", securityQuestion: /Чи /,
+  ru: {
+    name: "Russian", contents: "Содержание руководства", mobileNavigation: "Мобильная навигация", home: "Главная Century",
+    filter: "Фильтровать руководства по категории", categories: ["Начало работы", "Знания", "Рабочие процессы", "Развёртывание"],
+    allGuides: "Все руководства", allCount: "4 руководства для ознакомления", categoryCount: (category: string) => `1 руководство из категории «${category}»`,
+    installation: "Что согласуем до установки", identity: "Идентификация и данные", securityQuestion: /^Может /u,
   },
   be: {
     name: "Belarusian", contents: "Змест дапаможніка", mobileNavigation: "Мабільная навігацыя", home: "Галоўная старонка Century",
     filter: "Фільтраваць дапаможнікі паводле катэгорый", categories: ["Першыя крокі", "Веды", "Працоўныя працэсы", "Разгортванне"],
     allGuides: "Усе дапаможнікі", allCount: "4 дапаможнікі для азнаямлення", categoryCount: (category: string) => `1 дапаможнік з катэгорыі «${category}»`,
-    installation: "Што мы ўзгадняем перад усталяваннем", identity: "Ідэнтыфікацыя і даныя", securityQuestion: /Ці /,
-  },
-  it: {
-    name: "Italian", contents: "Indice della guida", mobileNavigation: "Navigazione mobile", home: "Pagina iniziale di Century",
-    filter: "Filtra le guide per categoria", categories: ["Per iniziare", "Conoscenza", "Flussi di lavoro", "Implementazione"],
-    allGuides: "Tutte le guide", allCount: "4 guide da scoprire", categoryCount: (category: string) => `1 guida nella categoria «${category}»`,
-    installation: "Cosa concordiamo prima dell’installazione", identity: "Identità e dati", securityQuestion: /Century può/,
-  },
-  sr: {
-    name: "Serbian", contents: "Sadržaj vodiča", mobileNavigation: "Mobilna navigacija", home: "Početna stranica Century",
-    filter: "Filtrirajte vodiče po kategoriji", categories: ["Prvi koraci", "Znanje", "Radni tokovi", "Postavljanje"],
-    allGuides: "Svi vodiči", allCount: "4 vodiča za istraživanje", categoryCount: (category: string) => `1 vodič u kategoriji „${category}”`,
-    installation: "Šta dogovaramo pre instalacije", identity: "Identitet i podaci", securityQuestion: /Može li obrada/,
-  },
-  nl: {
-    name: "Dutch", contents: "Inhoud van de gids", mobileNavigation: "Mobiele navigatie", home: "Century startpagina",
-    filter: "Filter gidsen op categorie", categories: ["Eerste stappen", "Kennis", "Werkprocessen", "Uitrol"],
-    allGuides: "Alle gidsen", allCount: "4 gidsen om te ontdekken", categoryCount: (category: string) => `1 gids in de categorie ‘${category}’`,
-    installation: "Wat we vóór de installatie afspreken", identity: "Identiteit en gegevens", securityQuestion: /Kan de verwerking/,
+    installation: "Што мы ўзгадняем перад усталяваннем", identity: "Ідэнтыфікацыя і даныя", securityQuestion: /^Ці /u,
   },
 };
 
-// An independent list of the existing public pages. A missing generated route
-// must fail even if it was also accidentally omitted from the app's registry.
+// Keep an independent route contract so accidentally deleting a route from both
+// the application registry and the export cannot make these checks pass.
 const CONTENT_PATHS = [
   "/", "/platform/", "/agents/", "/systems/", "/ai-gateway/",
   "/deployment/", "/ai-transformation/", "/security/", "/industries/",
@@ -98,7 +39,7 @@ const CONTENT_PATHS = [
 ];
 
 function languagePath(path: string, language: Language) {
-  return language === "en" ? path : `/${language}${path}`;
+  return language === "ru" ? path : `/be${path}`;
 }
 
 function languageMenu(page: Page, language: Language) {
@@ -113,102 +54,6 @@ async function switchLanguage(page: Page, language: Language) {
   await menu.locator(`[data-language-switch="${language}"]`).click();
 }
 
-test("Language paths preserve suffixes and assets, and guide counts use each language's grammar", () => {
-  const cases = [
-    { input: "/", route: "/" },
-    { input: "/uk/", route: "/" },
-    { input: "/be/", route: "/" },
-    { input: "/es/", route: "/" },
-    { input: "/sr/", route: "/" },
-    { input: "/sr/blog/human-review?source=test#main-content", route: "/blog/human-review/?source=test#main-content" },
-    { input: "/nl/", route: "/" },
-    { input: "/ro/", route: "/" },
-    { input: "/ro/blog/human-review?source=test#main-content", route: "/blog/human-review/?source=test#main-content" },
-    { input: "/cs/", route: "/" },
-    { input: "/cs/blog/human-review?source=test#main-content", route: "/blog/human-review/?source=test#main-content" },
-    { input: "/nl", route: "/" },
-    { input: "/nl/blog/human-review?source=test#main-content", route: "/blog/human-review/?source=test#main-content" },
-    { input: "/es/blog/human-review?source=test#main-content", route: "/blog/human-review/?source=test#main-content" },
-    { input: "/be/blog/human-review?source=test#main-content", route: "/blog/human-review/?source=test#main-content" },
-    { input: "/de", route: "/" },
-    { input: "/fr/platform/?source=test#operating-layer", route: "/platform/?source=test#operating-layer" },
-    { input: "/it/platform/?source=menu#operating-layer", route: "/platform/?source=menu#operating-layer" },
-    { input: "/pl/industries/telecommunication/", route: "/industries/telecommunication/" },
-    { input: "/uk/blog/human-review?source=test#main-content", route: "/blog/human-review/?source=test#main-content" },
-    { input: "/ukraine/", route: "/ukraine/" },
-    { input: "/depot/", route: "/depot/" },
-    { input: "/srpski/", route: "/srpski/" },
-    { input: "/nlp/", route: "/nlp/" },
-    { input: "/platform/", route: "/platform/" },
-  ];
-  for (const { input, route } of cases) {
-    for (const language of LANGUAGES) expect(localizedPath(input, language)).toBe(languagePath(route, language));
-  }
-  for (const asset of ["/media/app/files.webp", "/media/de/strategy.webp", "/media/uk/century/diagrams/platform-data.svg", "/media/sr/century/diagrams/platform-data.svg", "/media/nl/century/diagrams/platform-data.svg", "/media/cs/century/diagrams/platform-data.svg", "/og/century-ai-uk.png", "/og/century-ai-sr.png", "/og/century-ai-nl.png", "/og/century-ai-cs.png", "/downloads/guide.pdf", "#main-content", "https://example.com/", "//example.com/image.webp", "mailto:hello@example.com"]) {
-    for (const language of LANGUAGES) expect(localizedPath(asset, language)).toBe(asset);
-  }
-  expect(languageAlternates("/uk/blog/human-review/", SITE)).toEqual({
-    en: `${SITE}/blog/human-review/`, de: `${SITE}/de/blog/human-review/`,
-    pl: `${SITE}/pl/blog/human-review/`, uk: `${SITE}/uk/blog/human-review/`,
-    fr: `${SITE}/fr/blog/human-review/`,
-    be: `${SITE}/be/blog/human-review/`,
-    it: `${SITE}/it/blog/human-review/`,
-    es: `${SITE}/es/blog/human-review/`,
-    sr: `${SITE}/sr/blog/human-review/`,
-    nl: `${SITE}/nl/blog/human-review/`,
-    ro: `${SITE}/ro/blog/human-review/`,
-    cs: `${SITE}/cs/blog/human-review/`,
-    "x-default": `${SITE}/blog/human-review/`,
-  });
-  for (const [count, ukrainian, polish] of [
-    [0, "посібників", "poradników"], [1, "посібник", "poradnik"],
-    [2, "посібники", "poradniki"], [5, "посібників", "poradników"],
-    [11, "посібників", "poradników"], [21, "посібник", "poradników"],
-    [22, "посібники", "poradniki"],
-  ] as const) {
-    expect(guideCountLabel(count, undefined, "uk")).toBe(`${count} ${ukrainian} для ознайомлення`);
-    expect(guideCountLabel(count, undefined, "pl")).toBe(`${count} ${polish} do odkrycia`);
-  }
-  expect(guideCountLabel(1, "Знання", "uk")).toBe("1 посібник у категорії «Знання»");
-  expect(guideCountLabel(1, "Wiedza", "pl")).toBe("1 poradnik w kategorii „Wiedza”");
-  expect(guideCountLabel(2, undefined, "en")).toBe("2 guides to explore");
-  expect(guideCountLabel(1, "Knowledge", "en")).toBe("1 guide in knowledge");
-  expect(guideCountLabel(2, undefined, "de")).toBe("2 Leitfäden zum Entdecken");
-  expect(guideCountLabel(1, "Wissen", "de")).toBe("1 Leitfaden in der Kategorie Wissen");
-  expect(guideCountLabel(0, undefined, "es")).toBe("0 guías para descubrir");
-  expect(guideCountLabel(1, undefined, "es")).toBe("1 guía para descubrir");
-  expect(guideCountLabel(4, undefined, "es")).toBe("4 guías para descubrir");
-  expect(guideCountLabel(1, "Conocimiento", "es")).toBe("1 guía en la categoría «Conocimiento»");
-  expect(guideCountLabel(0, undefined, "fr")).toBe("0 guide à découvrir");
-  expect(guideCountLabel(1, undefined, "fr")).toBe("1 guide à découvrir");
-  expect(guideCountLabel(4, undefined, "fr")).toBe("4 guides à découvrir");
-  expect(guideCountLabel(1, "Connaissances", "fr")).toBe("1 guide dans la catégorie « Connaissances »");
-  expect(guideCountLabel(1, undefined, "it")).toBe("1 guida da scoprire");
-  expect(guideCountLabel(2, undefined, "it")).toBe("2 guide da scoprire");
-  expect(guideCountLabel(1, "Conoscenza", "it")).toBe("1 guida nella categoria «Conoscenza»");
-  expect(guideCountLabel(0, undefined, "sr")).toBe("0 vodiča za istraživanje");
-  expect(guideCountLabel(1, undefined, "sr")).toBe("1 vodič za istraživanje");
-  expect(guideCountLabel(4, undefined, "sr")).toBe("4 vodiča za istraživanje");
-  expect(guideCountLabel(21, undefined, "sr")).toBe("21 vodič za istraživanje");
-  expect(guideCountLabel(1, "Znanje", "sr")).toBe("1 vodič u kategoriji „Znanje”");
-  expect(guideCountLabel(0, undefined, "nl")).toBe("0 gidsen om te ontdekken");
-  expect(guideCountLabel(1, undefined, "nl")).toBe("1 gids om te ontdekken");
-  expect(guideCountLabel(2, undefined, "nl")).toBe("2 gidsen om te ontdekken");
-  expect(guideCountLabel(4, undefined, "nl")).toBe("4 gidsen om te ontdekken");
-  expect(guideCountLabel(1, "Kennis", "nl")).toBe("1 gids in de categorie ‘Kennis’");
-  expect(guideCountLabel(0, undefined, "ro")).toBe("0 ghiduri de explorat");
-  expect(guideCountLabel(1, undefined, "ro")).toBe("1 ghid de explorat");
-  expect(guideCountLabel(4, undefined, "ro")).toBe("4 ghiduri de explorat");
-  expect(guideCountLabel(20, undefined, "ro")).toBe("20 de ghiduri de explorat");
-  expect(guideCountLabel(1, "Cunoștințe", "ro")).toBe("1 ghid din categoria „Cunoștințe”");
-  expect(guideCountLabel(0, undefined, "cs")).toBe("0 průvodců k prozkoumání");
-  expect(guideCountLabel(1, undefined, "cs")).toBe("1 průvodce k prozkoumání");
-  expect(guideCountLabel(4, undefined, "cs")).toBe("4 průvodci k prozkoumání");
-  expect(guideCountLabel(21, undefined, "cs")).toBe("21 průvodců k prozkoumání");
-  expect(guideCountLabel(1.5, undefined, "cs")).toBe("1.5 průvodce k prozkoumání");
-  expect(guideCountLabel(1, "Znalosti", "cs")).toBe("1 průvodce v kategorii „Znalosti“");
-});
-
 // Parse the HTTP response in an inert document. This never hydrates the page,
 // so these checks cannot pass because client JavaScript fixed English markup.
 async function readStaticDocuments(page: Page, markup: string[]) {
@@ -216,8 +61,11 @@ async function readStaticDocuments(page: Page, markup: string[]) {
     const doc = new DOMParser().parseFromString(source, "text/html");
     const meta = (property: string) => doc.querySelector(`meta[property="${property}"]`)?.getAttribute("content");
     const alternates = Array.from(doc.querySelectorAll('link[rel="alternate"][hreflang]'));
+    const body = doc.body.cloneNode(true) as HTMLElement;
+    body.querySelectorAll("script, style").forEach(node => node.remove());
     return {
       lang: doc.documentElement.lang,
+      bodyText: body.textContent?.replace(/\s+/g, " ").trim(),
       title: doc.title,
       headings: Array.from(doc.querySelectorAll("h1"), heading => heading.textContent?.trim()),
       description: doc.querySelector('meta[name="description"]')?.getAttribute("content"),
@@ -235,6 +83,7 @@ async function readStaticDocuments(page: Page, markup: string[]) {
         lang: link.getAttribute("lang"),
         hreflang: link.getAttribute("hreflang"),
         current: link.getAttribute("aria-current"),
+        text: link.textContent?.trim(),
       })),
       ids: Array.from(doc.querySelectorAll("[id]"), element => element.id),
       screenshotLabels: Array.from(doc.querySelectorAll("a.app-capture-open"), link => link.getAttribute("aria-label")),
@@ -243,10 +92,11 @@ async function readStaticDocuments(page: Page, markup: string[]) {
   }), markup);
 }
 
-test("All 312 pages ship localized HTML, reciprocal metadata and language-preserving navigation", async ({ page, request }) => {
+test("All 52 pages ship localized HTML, reciprocal metadata and language-preserving navigation", async ({ page, request }) => {
   test.setTimeout(90_000);
   expect(CONTENT_PATHS).toHaveLength(26);
-  expect(LANGUAGES).toEqual(["en", "de", "pl", "uk", "fr", "be", "it", "es", "sr", "nl", "ro", "cs"]);
+  expect(Object.keys(localeRegistry.locales)).toEqual(["ru", "be"]);
+  expect(localeRegistry.defaultLocale).toBe("ru");
   const pathsByLanguage = Object.fromEntries(LANGUAGES.map(language => [
     language, new Set(CONTENT_PATHS.map(path => languagePath(path, language))),
   ]));
@@ -264,12 +114,13 @@ test("All 312 pages ship localized HTML, reciprocal metadata and language-preser
       const snapshot = documents[index];
       const settings = LOCALE_SETTINGS[language];
       expect(snapshot.lang, route).toBe(language);
+      expect(snapshot.bodyText, route).toMatch(/\p{Script=Cyrillic}/u);
       expect(snapshot.headings, route).toHaveLength(1);
       expect(snapshot.headings[0], route).toBeTruthy();
       expect(snapshot.title, route).toBeTruthy();
       expect(snapshot.description, route).toBeTruthy();
-      if (language !== "en") expect(snapshot.description, route).not.toBe(documents[0].description);
-      if (language === "uk" || language === "be") expect(snapshot.description, route).toMatch(/[\u0400-\u04ff]/);
+      if (index > 0) expect(snapshot.description, route).not.toBe(documents[0].description);
+      if (language === "ru" || language === "be") expect(snapshot.description, route).toMatch(/[\u0400-\u04ff]/);
       expect(snapshot.canonical, route).toBe(`${SITE}${route}`);
       expect(snapshot.alternateCount, route).toBe(LANGUAGES.length + 1);
       expect(snapshot.alternates, route).toEqual(alternates);
@@ -282,11 +133,14 @@ test("All 312 pages ship localized HTML, reciprocal metadata and language-preser
       // Every equivalent page is available before JavaScript loads, including
       // the active language, which remains a native link with aria-current.
       const languageLinks = snapshot.links.filter(link => link.language);
-      expect(languageLinks, route).toHaveLength(LANGUAGES.length);
+      expect(languageLinks, route).toHaveLength(2);
+      expect(languageLinks.map(link => link.language), route).toEqual(["ru", "be"]);
+      expect(languageLinks.map(link => link.text), route).toEqual(["Русский", "Беларуская"]);
       for (const target of LANGUAGES) {
         expect(languageLinks.filter(link => link.language === target), route).toEqual([{
           href: languagePath(path, target), language: target, lang: target, hreflang: target,
           current: target === language ? "page" : null,
+          text: LOCALE_SETTINGS[target].label,
         }]);
       }
 
@@ -318,7 +172,7 @@ test("All 312 pages ship localized HTML, reciprocal metadata and language-preser
   }
 });
 
-for (const language of ["pl", "uk", "fr", "be", "it", "es", "sr", "nl", "ro", "cs"] as const) {
+for (const language of LANGUAGES) {
   const copy = INTERACTIONS[language];
   test(`${copy.name} deep-page language switching and mobile navigation work without JavaScript`, async ({ browser }) => {
     const context = await browser.newContext({ baseURL: ORIGIN, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
@@ -331,13 +185,10 @@ for (const language of ["pl", "uk", "fr", "be", "it", "es", "sr", "nl", "ro", "c
       await expect(page.locator(".co-reading-body > section").first()).toBeVisible();
       await expect(page.getByRole("navigation", { name: copy.contents })).toBeVisible();
 
-      await switchLanguage(page, "en");
-      await expect(page).toHaveURL(`${ORIGIN}${article}`);
-      await expect(page.locator("html")).toHaveAttribute("lang", "en");
-      await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(localizedHeading);
-      await switchLanguage(page, "de");
-      await expect(page).toHaveURL(`${ORIGIN}/de${article}`);
-      await expect(page.locator("html")).toHaveAttribute("lang", "de");
+      const alternate: Language = language === "ru" ? "be" : "ru";
+      await switchLanguage(page, alternate);
+      await expect(page).toHaveURL(`${ORIGIN}${languagePath(article, alternate)}`);
+      await expect(page.locator("html")).toHaveAttribute("lang", alternate);
       await expect(page.getByRole("heading", { level: 1 })).not.toHaveText(localizedHeading);
       await switchLanguage(page, language);
       await expect(page).toHaveURL(`${ORIGIN}${languagePath(article, language)}`);
@@ -358,23 +209,31 @@ for (const language of ["pl", "uk", "fr", "be", "it", "es", "sr", "nl", "ro", "c
   });
 }
 
-test("Switching between all twelve languages keeps the current industry, query and section", async ({ page }) => {
-  test.setTimeout(60_000);
-  const errors: string[] = [];
-  page.on("pageerror", error => errors.push(error.message));
-  page.on("console", message => {
-    if (message.type() === "error" && /hydrat|server.render|did not match|minified react error/i.test(message.text())) errors.push(message.text());
+for (const width of [390, 1440]) {
+  test(`Russian/Belarusian switching preserves equivalent deep URLs, queries and fragments at ${width}px`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize({ width, height: 900 });
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("console", message => {
+      if (message.type() === "error" && /hydrat|server.render|did not match|minified react error/i.test(message.text())) errors.push(message.text());
+    });
+    for (const route of ["/", "/industries/insurance/", "/blog/answers-need-sources/"]) {
+      const suffix = "?source=language-test&query=%D0%98%D0%98#main-content";
+      await page.goto(route + suffix);
+      for (const language of ["be", "ru"] as const) {
+        await page.waitForLoadState("networkidle");
+        const menu = languageMenu(page, language);
+        expect(await menu.locator("[data-language-switch]").evaluateAll(links => links.map(link => link.getAttribute("data-language-switch")))).toEqual(["ru", "be"]);
+        await switchLanguage(page, language);
+        await expect(page).toHaveURL(`${ORIGIN}${languagePath(route, language)}${suffix}`);
+        await expect(page.locator("html")).toHaveAttribute("lang", language);
+        await expect(page.locator("[data-language-switch][aria-current=page]")).toHaveAttribute("data-language-switch", language);
+      }
+    }
+    expect(errors).toEqual([]);
   });
-  const suffix = "/industries/insurance/?source=language-test#main-content";
-  await page.goto(`/pl${suffix}`);
-  for (const language of ["uk", "fr", "en", "fr", "de", "fr", "uk", "pl", "uk", "be", "en", "be", "de", "uk", "pl", "be", "uk", "it", "en", "it", "de", "uk", "pl", "it", "es", "en", "es", "fr", "es", "sr", "en", "sr", "de", "uk", "pl", "sr", "be", "fr", "it", "es", "sr", "nl", "sr", "nl", "en", "nl", "de", "nl", "fr", "nl", "ro", "en", "ro", "nl", "sr", "cs", "en", "cs", "de", "pl", "cs", "nl", "cs", "ro", "cs"] as const) {
-    await page.waitForLoadState("networkidle");
-    await switchLanguage(page, language);
-    await expect(page).toHaveURL(`${ORIGIN}${languagePath(suffix, language)}`);
-    await expect(page.locator("html")).toHaveAttribute("lang", language);
-  }
-  expect(errors).toEqual([]);
-});
+}
 
 test("Every legacy platform route preserves its language, query and anchor", async ({ page, request }) => {
   const suffix = "?source=legacy&topic=knowledge%20base#operating-layer";
@@ -393,11 +252,12 @@ test("Every legacy platform route preserves its language, query and anchor", asy
   }
 });
 
-test("Ukrainian deployment keeps three current phases and native installation details without JavaScript", async ({ browser }) => {
+for (const language of LANGUAGES) {
+test(`${language.toUpperCase()} deployment keeps three current phases and native installation details without JavaScript`, async ({ browser }) => {
   const context = await browser.newContext({ baseURL: ORIGIN, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
-    await page.goto("/uk/deployment/");
+    await page.goto(languagePath("/deployment/", language));
     const headings = page.locator("#delivery-path h3:visible");
     await expect(headings).toHaveCount(3);
     for (const heading of await headings.all()) {
@@ -406,18 +266,20 @@ test("Ukrainian deployment keeps three current phases and native installation de
     }
     const installation = page.locator("#deployment-options details");
     const summary = installation.locator("summary");
-    await expect(summary).toHaveText(INTERACTIONS.uk.installation);
+    await expect(summary).toHaveText(INTERACTIONS[language].installation);
     await expect(installation).not.toHaveAttribute("open");
     await summary.focus();
     await page.keyboard.press("Enter");
     await expect(installation).toHaveAttribute("open", "");
-    await expect(installation.getByText(INTERACTIONS.uk.identity, { exact: true })).toBeVisible();
+    await expect(installation.getByText(INTERACTIONS[language].identity, { exact: true })).toBeVisible();
     await page.keyboard.press("Enter");
     await expect(installation).not.toHaveAttribute("open");
   } finally {
     await context.close();
   }
 });
+
+}
 
 for (const width of [320, 1440]) {
   test(`The fixed English brand phrase precedes the Century wordmark in every language at ${width}px`, async ({ page }) => {
@@ -452,7 +314,7 @@ for (const width of [320, 1440]) {
   });
 }
 
-for (const language of ["de", "pl", "uk", "fr", "be", "it", "es", "sr", "nl", "ro", "cs"] as const) {
+for (const language of LANGUAGES) {
   test(`${language.toUpperCase()} diagrams load localized labels without clipping text outside the viewBox`, async ({ page }) => {
     // Browser text metrics catch long translations that static markup cannot.
     for (const original of [
@@ -487,7 +349,7 @@ for (const language of ["de", "pl", "uk", "fr", "be", "it", "es", "sr", "nl", "r
       expect(metrics.title, asset).toBeTruthy();
       expect(metrics.description, asset).toBeTruthy();
       expect(metrics.labels.length, asset).toBeGreaterThan(0);
-      if (language === "uk" || language === "be") {
+      if (language === "ru" || language === "be") {
         expect(metrics.title, asset).toMatch(/[\u0400-\u04ff]/);
         expect(metrics.description, asset).toMatch(/[\u0400-\u04ff]/);
       }
@@ -496,7 +358,7 @@ for (const language of ["de", "pl", "uk", "fr", "be", "it", "es", "sr", "nl", "r
   });
 }
 
-for (const language of ["pl", "uk", "fr", "be", "it", "es", "sr", "nl", "ro", "cs"] as const) {
+for (const language of LANGUAGES) {
   const copy = INTERACTIONS[language];
   test(`${copy.name} guide categories filter real articles and announce localized counts`, async ({ page }) => {
     await page.goto(languagePath("/blog/", language));
@@ -511,7 +373,7 @@ for (const language of ["pl", "uk", "fr", "be", "it", "es", "sr", "nl", "ro", "c
       await expect(button).toHaveAttribute("aria-pressed", "true");
       await expect(library.getByRole("article")).toHaveCount(1);
       await expect(library.getByRole("status")).toHaveText(copy.categoryCount(category));
-      await expect(library.getByRole("article").getByRole("link")).toHaveAttribute("href", new RegExp(`^/${language}/blog/[^/]+/$`));
+      await expect(library.getByRole("article").getByRole("link")).toHaveAttribute("href", new RegExp(`^${language === "ru" ? "" : "/be"}/blog/[^/]+/$`));
     }
     await filters.getByRole("button", { name: copy.allGuides, exact: true }).click();
     await expect(library.getByRole("article")).toHaveCount(4);
@@ -536,7 +398,7 @@ for (const language of ["pl", "uk", "fr", "be", "it", "es", "sr", "nl", "ro", "c
       const tabs = tablist.getByRole("tab");
       await expect(tabs).toHaveCount(explorer.count);
       for (const label of await tabs.allTextContents()) expect(explorer.englishLabels).not.toContain(label.trim());
-      if (language === "uk" || language === "be") for (const label of await tabs.allTextContents()) expect(label).toMatch(/[\u0400-\u04ff]/);
+      if (language === "ru" || language === "be") for (const label of await tabs.allTextContents()) expect(label).toMatch(/[\u0400-\u04ff]/);
       await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
       const firstPanelText = await page.getByRole("tabpanel").innerText();
       await tabs.first().focus();
@@ -551,7 +413,7 @@ for (const language of ["pl", "uk", "fr", "be", "it", "es", "sr", "nl", "ro", "c
       await expect(panel).not.toHaveText(firstPanelText);
       for (const capture of await panel.locator("figure.app-capture").all()) {
         await expect(capture.locator(".app-capture-open")).toHaveAttribute("aria-label", LOCALE_SETTINGS[language].screenshot);
-        if (language === "uk" || language === "be") await expect(capture.locator("img")).toHaveAttribute("alt", /[\u0400-\u04ff]/);
+        if (language === "ru" || language === "be") await expect(capture.locator("img")).toHaveAttribute("alt", /[\u0400-\u04ff]/);
       }
       await page.keyboard.press("End");
       await expect(tabs.last()).toBeFocused();
@@ -595,7 +457,7 @@ async function withinViewport(page: Page, locator: Locator) {
   return box!;
 }
 
-for (const language of ["pl", "uk", "fr", "be", "it", "es", "sr", "nl", "ro", "cs"] as const) {
+for (const language of LANGUAGES) {
   const copy = INTERACTIONS[language];
   for (const width of [320, 390, 768]) {
     test(`${copy.name} navigation and longer headings fit at ${width}px`, async ({ page }) => {
@@ -640,20 +502,79 @@ for (const language of ["pl", "uk", "fr", "be", "it", "es", "sr", "nl", "ro", "c
 }
 
 
-test("Romanian remains reachable in the language menu on short screens", async ({ page }) => {
+test("Both language options remain reachable on short screens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 360 });
   await page.goto("/platform/?source=short-menu#operating-layer");
-  const menu = languageMenu(page, "en");
+  await page.waitForLoadState("networkidle");
+  const menu = languageMenu(page, "ru");
   await menu.locator(":scope > summary").click();
-  const romanian = menu.getByRole("link", { name: "Română", exact: true });
-  await romanian.scrollIntoViewIfNeeded();
-  await expect(romanian).toBeInViewport();
-  await withinViewport(page, romanian);
-  const panel = menu.locator(":scope > div");
-  const bounds = await panel.boundingBox();
+  const links = menu.locator("[data-language-switch]");
+  await expect(links).toHaveText(["Русский", "Беларуская"]);
+  for (const link of await links.all()) {
+    await expect(link).toBeInViewport();
+    await withinViewport(page, link);
+  }
+  const bounds = await menu.locator(":scope > div").boundingBox();
   expect(bounds!.y).toBeGreaterThanOrEqual(0);
   expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(361);
-  await romanian.click();
-  await expect(page).toHaveURL(`${ORIGIN}/ro/platform/?source=short-menu#operating-layer`);
-  await expect(page.locator("html")).toHaveAttribute("lang", "ro");
+  await menu.getByRole("link", { name: "Беларуская", exact: true }).click();
+  await expect(page).toHaveURL(`${ORIGIN}/be/platform/?source=short-menu#operating-layer`);
+  await expect(page.locator("html")).toHaveAttribute("lang", "be");
+});
+
+test("The sitemap contains exactly the Russian and Belarusian page sets with reciprocal alternates", async ({ page, request }) => {
+  const response = await request.get("/sitemap.xml");
+  expect(response.status()).toBe(200);
+  const entries = await page.evaluate(xml => {
+    const doc = new DOMParser().parseFromString(xml, "application/xml");
+    return Array.from(doc.getElementsByTagName("url"), node => ({
+      url: node.getElementsByTagName("loc")[0]?.textContent,
+      links: Array.from(node.getElementsByTagNameNS("http://www.w3.org/1999/xhtml", "link"), link => ({
+        language: link.getAttribute("hreflang"), href: link.getAttribute("href"),
+      })),
+    }));
+  }, await response.text());
+  expect(entries).toHaveLength(52);
+  const expectedUrls = LANGUAGES.flatMap(language => CONTENT_PATHS.map(path => `${SITE}${languagePath(path, language)}`));
+  expect(entries.map(entry => entry.url).sort()).toEqual(expectedUrls.sort());
+  for (const entry of entries) {
+    const path = new URL(entry.url!).pathname.replace(/^\/be(?=\/)/, "");
+    expect(entry.links).toHaveLength(3);
+    expect(Object.fromEntries(entry.links.map(link => [link.language, link.href]))).toEqual({
+      ru: `${SITE}${path}`, be: `${SITE}/be${path}`, "x-default": `${SITE}${path}`,
+    });
+  }
+});
+
+test("Retired language routes are absent from the static export", async ({ request }) => {
+  for (const language of ["en", "de", "fr", "es", "it", "nl", "pl", "cs", "ro", "sr", "uk"]) {
+    for (const path of ["/", "/platform/"]) {
+      expect((await request.get(`/${language}${path}`)).status(), `${language}${path}`).toBe(404);
+    }
+  }
+});
+
+test("The global 404 has only Russian and Belarusian recovery links without JavaScript", async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: ORIGIN, javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto("/404.html");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+    await expect(page.locator("main section[lang]")).toHaveCount(2);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(localeRegistry.locales.ru.notFound.title);
+    for (const language of LANGUAGES) {
+      const section = page.locator(`section[lang="${language}"]`);
+      await expect(section.getByRole("heading")).toHaveText(localeRegistry.locales[language].notFound.title);
+      await expect(section.getByRole("link")).toHaveAttribute("href", languagePath("/", language));
+      await expect(section.getByRole("link")).toHaveAttribute("hreflang", language);
+    }
+    const robots = await page.locator('meta[name="robots"]').evaluateAll(nodes => nodes.map(node => node.getAttribute("content")).join(","));
+    expect(robots).toContain("noindex");
+    await expect(page.locator('link[rel="canonical"], script[type="application/ld+json"]')).toHaveCount(0);
+    await page.locator('section[lang="be"] a').click();
+    await expect(page).toHaveURL(`${ORIGIN}/be/`);
+    await expect(page.locator("html")).toHaveAttribute("lang", "be");
+  } finally {
+    await context.close();
+  }
 });

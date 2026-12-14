@@ -15,39 +15,43 @@
     "CRM",
     "Century"
   ],
-  "src/app/(en)/agents/page.tsx": [
+  "src/templates/app/agents/page.tsx": [
     "Century Agents"
   ],
-  "src/app/(en)/ai-gateway/page.tsx": [
+  "src/templates/app/ai-gateway/page.tsx": [
     "AI Gateway",
     "Century",
     "Century AI Gateway"
   ],
-  "src/app/(en)/ai-transformation/page.tsx": [
+  "src/templates/app/ai-transformation/page.tsx": [
     "AI Platform",
     "RPA"
   ],
-  "src/app/(en)/contact/page.tsx": [
-    "Vitali Bakhmat"
-  ],
-  "src/app/(en)/platform/page.tsx": [
+  "src/templates/app/platform/page.tsx": [
     "AI Platform",
     "Century",
     "Century AI Platform"
   ],
-  "src/app/(en)/systems/page.tsx": [
+  "src/templates/app/systems/page.tsx": [
     "Century Systems"
+  ],
+  "src/components/company/CompanyElements.tsx": [
+    "LinkedIn",
+    "vadimohka.com",
+    "Egor Krychev",
+    "Vadim Vladymtsev",
+    "Vitali Bakhmat"
   ],
   "src/components/Footer.tsx": [
     "Century"
   ],
   "src/components/Founders.tsx": [
-    "Egor Krychev",
     "LinkedIn",
     "Telegram",
+    "vadimohka.com",
+    "Egor Krychev",
     "Vadim Vladymtsev",
-    "Vitali Bakhmat",
-    "vadimohka.com"
+    "Vitali Bakhmat"
   ],
   "src/components/Header.tsx": [
     "Century"
@@ -57,24 +61,12 @@
     "Century Agents",
     "Century Systems"
   ],
-  "src/components/HomeTeam.tsx": [
-    "Egor Krychev",
-    "Vadim Vladymtsev",
-    "Vitali Bakhmat"
-  ],
-  "src/components/Platform.tsx": [
-    "Century AI Platform"
-  ],
-  "src/components/company/CompanyElements.tsx": [
-    "Egor Krychev",
-    "LinkedIn",
-    "Vadim Vladymtsev",
-    "Vitali Bakhmat",
-    "vadimohka.com"
-  ],
   "src/components/industries/IndustryReferencePage.tsx": [
     "Century",
     "Telegram"
+  ],
+  "src/components/Platform.tsx": [
+    "Century AI Platform"
   ],
   "src/components/platform/AgentsExperience.tsx": [
     "Century AI Gateway",
@@ -113,6 +105,17 @@
   ],
   "src/lib/site.ts": [
     "Century",
+    "Vitali Bakhmat"
+  ],
+  "src/templates/app/contact/page.tsx": [
+    "Vitali Bakhmat"
+  ],
+  "src/templates/app/press/page.tsx": [
+    "Century,"
+  ],
+  "src/components/HomeTeam.tsx": [
+    "Egor Krychev",
+    "Vadim Vladymtsev",
     "Vitali Bakhmat"
   ]
 }

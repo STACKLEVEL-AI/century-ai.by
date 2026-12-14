@@ -11,29 +11,20 @@ const site = "https://century-ai.eu";
 const telegram = "https://t.me/vitalibakhmat";
 const { defaultLocale, locales: localeSettings } = JSON.parse(await readFile(new URL("../src/locales/config.json", import.meta.url), "utf8"));
 const locales = Object.keys(localeSettings);
-const translatedLocales = locales.filter(locale => locale !== defaultLocale);
-const cyrillicLocales = new Set(["uk", "be"]);
-assert.equal(defaultLocale, "en", "The existing English route contract must remain the default");
-assert.deepEqual([...locales].sort(), ["be", "cs", "de", "en", "es", "fr", "it", "nl", "pl", "ro", "sr", "uk"], "All twelve supported languages must remain in the registry");
+const translatedLocales = locales;
+const prefixedLocales = locales.filter(locale => locale !== defaultLocale);
+const cyrillicLocales = new Set(["ru", "be"]);
+assert.equal(defaultLocale, "ru", "Russian must be the default language at the root URLs");
+assert.deepEqual(locales, ["ru", "be"], "Only Russian and Belarusian may be published, in that order");
 const localePrefix = locale => locale === defaultLocale ? "" : `/${locale}`;
 const screenshotLabels = {
-  en: /^Open .+ screenshot$/,
-  de: /^Screenshot .+ öffnen$/u,
-  pl: /^Otwórz zrzut ekranu „.+”$/u,
-  uk: /^Відкрити знімок екрана «.+»$/u,
-  fr: /^Voir la capture .+ en taille réelle$/u,
+  ru: /^Открыть .+$/u,
   be: /^Адкрыць здымак экрана: .+$/u,
-  it: /^Apri la schermata .+$/u,
-  es: /^Ver .+ a tamaño completo$/u,
-  sr: /^Otvorite snimak ekrana: .+$/u,
-  nl: /^Screenshot van .+ openen$/u,
-  ro: /^Deschideți captura de ecran .+$/u,
-  cs: /^Otevřít snímek obrazovky: .+$/u,
 };
 
 // The public route contract for the site. Keep this list and
 // src/lib/routes.ts aligned when deliberately adding or removing a page.
-const englishRoutes = [
+const baseRoutes = [
   "/",
   "/platform/",
   "/agents/",
@@ -61,8 +52,8 @@ const englishRoutes = [
   "/blog/plan-ai-deployment/",
   "/privacy/",
 ];
-assert.equal(englishRoutes.length, 26, "The public route contract must cover all existing content pages");
-const publicRoutes = locales.flatMap(locale => englishRoutes.map(route => `${localePrefix(locale)}${route}`));
+assert.equal(baseRoutes.length, 26, "The public route contract must cover all existing content pages");
+const publicRoutes = locales.flatMap(locale => baseRoutes.map(route => `${localePrefix(locale)}${route}`));
 const routeSet = new Set(publicRoutes);
 const unchangedImageAlts = new Set([
   "Century", "Century AI Platform", "Century Agents", "Century Systems", "Century AI Gateway",
@@ -139,18 +130,18 @@ function hasClass(attrs, name) {
 
 function localeFor(route) {
   const firstSegment = route.split("/")[1];
-  return translatedLocales.includes(firstSegment) ? firstSegment : defaultLocale;
+  return prefixedLocales.includes(firstSegment) ? firstSegment : defaultLocale;
 }
 
-function englishRouteFor(route) {
+function baseRouteFor(route) {
   return route.slice(localePrefix(localeFor(route)).length) || "/";
 }
 
 function expectedAlternates(route) {
-  const englishRoute = englishRouteFor(route);
+  const baseRoute = baseRouteFor(route);
   return {
-    ...Object.fromEntries(locales.map(locale => [locale, `${site}${localePrefix(locale)}${englishRoute}`])),
-    "x-default": `${site}${englishRoute}`,
+    ...Object.fromEntries(locales.map(locale => [locale, `${site}${localePrefix(locale)}${baseRoute}`])),
+    "x-default": `${site}${baseRoute}`,
   };
 }
 
@@ -170,7 +161,7 @@ function originalMediaPath(value) {
 }
 
 function localizedDiagramPath(value, locale) {
-  return locale === defaultLocale ? value : value.replace(/^\/media\//, `/media/${locale}/`);
+  return value.replace(/^\/media\//, `/media/${locale}/`);
 }
 
 const normalizeText = value => decodeEntities(value).replace(/\s+/g, " ").trim();
@@ -299,7 +290,7 @@ async function verifyLocalReference(value, fromRoute, { fragment = false } = {})
   if (diagramPaths.includes(original)) {
     assert.equal(url.pathname, localizedDiagramPath(original, localeFor(fromRoute)), `Wrong diagram language on ${fromRoute}: ${value}`);
   }
-  assert(!/^\/ai-os(?:\/|$)/.test(englishRouteFor(url.pathname)), `Retired platform URL linked from ${fromRoute}: ${value}`);
+  assert(!/^\/ai-os(?:\/|$)/.test(baseRouteFor(url.pathname)), `Retired platform URL linked from ${fromRoute}: ${value}`);
   const filename = localFile(url);
   await requireFile(filename, `Broken reference from ${fromRoute}`);
   if (fragment && url.hash && filename.endsWith(".html")) {
@@ -388,6 +379,14 @@ try {
   for (const file of requiredAssets) await requireFile(path.join(root, file), "Missing export file");
   assert.equal((await readFile(path.join(root, "CNAME"), "utf8")).trim(), "century-ai.eu", "Wrong export domain");
 
+  for (const retired of ["en", "de", "pl", "uk", "fr", "it", "es", "sr", "nl", "ro", "cs", "ru"]) {
+    const exists = await stat(path.join(root, retired)).then(() => true, error => {
+      if (error.code !== "ENOENT") throw error;
+      return false;
+    });
+    assert(!exists, `Unexpected language route in export: /${retired}/`);
+  }
+
   const sitemap = await readFile(path.join(root, "sitemap.xml"), "utf8");
   const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => decodeEntities(match[1]));
   assert.equal(new Set(locations).size, locations.length, "Sitemap contains duplicate URLs");
@@ -409,7 +408,7 @@ try {
   const descriptions = new Map();
   for (const route of publicRoutes) {
     const locale = localeFor(route);
-    const englishRoute = englishRouteFor(route);
+    const baseRoute = baseRouteFor(route);
     const settings = localeSettings[locale];
     const page = await readPage(localFile(new URL(`${site}${route}`)));
     const { source, markup, tags } = page;
@@ -425,7 +424,7 @@ try {
     await verifyUniquePhotos(markup, route);
     assert(!tags.some(({ attrs }) => hasClass(attrs, "footer-wordmark")), `Oversized footer wordmark remains: ${route}`);
     const main = tags.find(({ name }) => name === "main");
-    assert.equal(hasClass(main?.attrs || {}, "inner-page"), englishRoute !== "/", `Internal design scope must exclude all homepages: ${route}`);
+    assert.equal(hasClass(main?.attrs || {}, "inner-page"), baseRoute !== "/", `Internal design scope must exclude all homepages: ${route}`);
     assert(title.includes("Century"), `Missing Century page title: ${route}`);
     assert(description?.trim(), `Missing description: ${route}`);
     if (cyrillicLocales.has(locale)) assert(/[\u0400-\u04ff]/.test(description), `Missing ${locale} Cyrillic description: ${route}`);
@@ -451,6 +450,7 @@ try {
     assert(tags.some(({ name, attrs }) => name === "summary" && attrs["aria-label"] === settings.accessibleLabel), `Missing localized language control: ${route}`);
     const languageLinks = tags.filter(({ name, attrs }) => name === "a" && attrs["data-language-switch"]);
     assert.equal(languageLinks.length, locales.length, `Expected one native link for every language: ${route}`);
+    assert.deepEqual(languageLinks.map(({ attrs }) => attrs["data-language-switch"]), ["ru", "be"], `Language menu must show Russian first, Belarusian second: ${route}`);
     for (const language of locales) {
       const matching = languageLinks.filter(({ attrs }) => attrs["data-language-switch"] === language);
       assert.equal(matching.length, 1, `Expected one ${language} language link: ${route}`);
@@ -463,7 +463,7 @@ try {
     assert(!tags.some(({ name }) => ["form", "input", "textarea", "select"].includes(name)), `Unexpected contact or input field: ${route}`);
     assert(tags.some(({ name, attrs }) => name === "a" && attrs.href === telegram), `Missing Century contact link: ${route}`);
 
-    if (englishRoute === "/") {
+    if (baseRoute === "/") {
       const data = [...source.matchAll(/<script\b([^>]*)>([^]*?)<\/script\s*>/gi)]
         .filter(match => attributes(match[1]).type === "application/ld+json").map(match => JSON.parse(match[2]));
       const graph = data.flatMap(item => item["@graph"] || []);
@@ -480,7 +480,7 @@ try {
 
     const captures = [...markup.matchAll(/<figure\b([^>]*)>([^]*?)<\/figure\s*>/gi)]
       .filter((match) => hasClass(attributes(match[1]), "app-capture"));
-    if (screenshotRoutes.has(englishRoute)) {
+    if (screenshotRoutes.has(baseRoute)) {
       assert(captures.length > 0, `Missing application screenshot figure: ${route}`);
     }
     for (const [, , contents] of captures) {
@@ -504,13 +504,6 @@ try {
       assert(/\bnoopener\b/.test(openLinks[0].rel || ""), `Screenshot link needs noopener: ${route}`);
     }
 
-    const englishPage = locale !== "en" ? await readPage(localFile(new URL(`${site}${englishRoute}`))) : undefined;
-    if (englishPage) {
-      assert.notEqual(description, metaContent(englishPage.tags, "description", "name"), `Untranslated page description: ${route}`);
-      for (const [prefix, attribute] of [["og", "property"], ["twitter", "name"]]) {
-        assert.notEqual(metaContent(tags, `${prefix}:image:alt`, attribute), metaContent(englishPage.tags, `${prefix}:image:alt`, attribute), `Untranslated ${prefix} image alternative text: ${route}`);
-      }
-    }
 
     for (const { name, attrs } of tags) {
       const retiredClass = (attrs.class || "").split(/\s+/).find((name) => retiredMockClasses.has(name));
@@ -534,13 +527,9 @@ try {
       }
       if (name === "img") {
         assert(Object.hasOwn(attrs, "alt"), `Image missing alternative text attribute: ${route} → ${attrs.src}`);
-        if (englishPage && attrs.alt?.trim() && !unchangedImageAlts.has(attrs.alt)) {
-          const originalAlts = englishPage.tags.filter((tag) => tag.name === "img" && originalMediaPath(tag.attrs.src) === originalMediaPath(attrs.src)).map((tag) => tag.attrs.alt);
-          assert(!originalAlts.includes(attrs.alt), `Untranslated image alternative text: ${route} → ${attrs.src}`);
-        }
         if (/^\/media\/.+\.svg$/.test(attrs.src || "")) {
           const prefix = attrs.src.split("/")[2];
-          const diagramLocale = translatedLocales.includes(prefix) ? prefix : defaultLocale;
+          const diagramLocale = translatedLocales.includes(prefix) ? prefix : undefined;
           assert.equal(diagramLocale, locale, `Diagram must use the selected language: ${route} → ${attrs.src}`);
           await verifyTranslatedSvg(attrs.src, route);
         }
@@ -571,7 +560,7 @@ try {
     previews.set(locale, image);
   }
   const notFound = await readPage(path.join(root, "404.html"));
-  assert.equal(notFound.tags.find(({ name }) => name === "html")?.attrs.lang, "en", "Wrong global 404 document language");
+  assert.equal(notFound.tags.find(({ name }) => name === "html")?.attrs.lang, defaultLocale, "Wrong global 404 document language");
   assert.equal(notFound.tags.filter(({ name }) => name === "h1").length, 1, "Global 404 must have one primary heading");
   const robots404 = notFound.tags.filter(({ name, attrs }) => name === "meta" && attrs.name === "robots").map(({ attrs }) => attrs.content).join(",");
   assert.match(robots404, /\bnoindex\b/i, "Global 404 must not be indexed");

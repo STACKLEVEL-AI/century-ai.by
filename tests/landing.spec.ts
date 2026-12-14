@@ -39,7 +39,7 @@ async function expectLocalHeroImage(page: Page) {
 }
 
 // Text checks cover labels and captions only. Screenshot pixels need a separate
-// visual review; absence of Cyrillic in the DOM is not an image-language audit.
+// visual review; DOM language checks are not an image-language audit.
 async function expectLocalAppScreenshots(page: Page) {
   const captures = page.locator("figure.app-capture:visible");
   expect(await captures.count()).toBeGreaterThan(0);
@@ -72,12 +72,12 @@ async function expectLocalAppScreenshots(page: Page) {
     expect(new URL(details.currentSrc).origin).toBe(ORIGIN);
     expect(new URL(details.currentSrc).pathname).toBe(details.src);
     expect(details.alt.trim()).not.toBe("");
-    expect(details.alt).not.toMatch(/[\u0400-\u04ff]/);
-    expect(await capture.innerText()).not.toMatch(/[\u0400-\u04ff]/);
+    expect(details.alt).toMatch(/[\u0400-\u04ff]/);
+    expect(await capture.innerText()).toMatch(/[\u0400-\u04ff]/);
     const openImage = capture.locator(".app-capture-open");
     await expect(openImage).toHaveCount(1);
     await expect(openImage).toHaveAttribute("href", details.src!);
-    await expect(openImage).toHaveAttribute("aria-label", /^Open .+ screenshot$/);
+    await expect(openImage).toHaveAttribute("aria-label", /^Открыть скриншот: .+$/u);
     await expect(openImage).toHaveAttribute("target", "_blank");
     await expect(openImage).toHaveAttribute("rel", /\bnoopener\b/);
   }
@@ -99,12 +99,12 @@ async function expectNoHorizontalOverflow(page: Page) {
 
 // Optional local regression checks after a production export. Deployment CI does
 // not invoke Playwright. Keep these focused on navigation and public behavior.
-test("English pages have reciprocal SEO and a non-indexable multilingual 404", async ({ page }) => {
+test("Russian pages have reciprocal SEO and a non-indexable bilingual 404", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page).toHaveTitle("Century | Innovation Management for Enterprise AI");
+  await expect(page).toHaveTitle("Century | Управление инновациями и корпоративным ИИ");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://century-ai.eu/");
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://century-ai.eu/");
   const languages = Object.keys(localeRegistry.locales);
@@ -117,20 +117,20 @@ test("English pages have reciprocal SEO and a non-indexable multilingual 404", a
   for (const node of graph) {
     expect(node.url).toBe("https://century-ai.eu/");
     expect(node["@id"]).toMatch(/^https:\/\/century-ai\.eu\/#/);
-    expect(node.inLanguage).toEqual(node["@type"] === "WebSite" ? languages : "en");
+    expect(node.inLanguage).toEqual(node["@type"] === "WebSite" ? languages : "ru");
   }
   // This checks rendered text, not text embedded in screenshot pixels.
-  expect(await page.locator("body").innerText()).not.toMatch(/[\u0400-\u04ff]/);
+  expect(await page.locator("body").innerText()).toMatch(/[\u0400-\u04ff]/);
 
   await page.goto("/platform/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page).toHaveTitle("Century AI Platform | Century");
+  await expect(page).toHaveTitle(`${localeRegistry.locales.ru.productTitles["Century AI Platform"]} | Century`);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://century-ai.eu/platform/");
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://century-ai.eu/platform/");
 
   await page.goto("/404.html");
-  await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(localeRegistry.locales.ru.notFound.title);
   for (const [language, settings] of Object.entries(localeRegistry.locales)) {
     const home = language === localeRegistry.defaultLocale ? "/" : `/${language}/`;
     const section = page.locator(`section[lang="${language}"]`);
@@ -163,12 +163,12 @@ test("Contact, privacy and founder links use the approved destinations", async (
     expect(link.rel).toContain("noreferrer");
   }
   const founderNames = ["Vitali Bakhmat", "Vadim Vladymtsev", "Egor Krychev"];
-  const teamPreview = page.locator("#team").getByRole("list", { name: "Century founders" });
+  const teamPreview = page.locator("#team").getByRole("list", { name: "Основатели Century" });
   await expect(teamPreview.locator("img")).toHaveCount(3);
   for (const name of founderNames) {
     await expect(teamPreview.getByText(name, { exact: false })).toBeVisible();
   }
-  await page.locator("#team").getByRole("link", { name: /About Century/ }).click();
+  await page.locator("#team").getByRole("link", { name: /О Century/u }).click();
   await expect(page).toHaveURL(`${ORIGIN}/about-us/`);
   const founders = page.locator("#founders");
   for (const name of founderNames) {
@@ -183,20 +183,20 @@ test("Contact, privacy and founder links use the approved destinations", async (
     await expect(link).toHaveAttribute("rel", /\bnoreferrer\b/);
   }
 
-  await page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Contact", exact: true }).click();
+  await page.getByRole("navigation", { name: "Навигация в подвале сайта" }).getByRole("link", { name: "Контакты", exact: true }).click();
   await expect(page).toHaveURL(`${ORIGIN}/contact/`);
-  await expect(page).toHaveTitle("Contact | Century");
-  const contact = page.locator("main").getByRole("link", { name: "Message Vitali on Telegram", exact: true });
+  await expect(page).toHaveTitle("Контакты | Century");
+  const contact = page.locator("main").getByRole("link", { name: "Написать Виталию в Telegram", exact: true });
   await expect(contact).toBeVisible();
   await expect(contact).toHaveAttribute("href", TELEGRAM);
   await expect(contact).toHaveAttribute("target", "_blank");
   await expect(contact).toHaveAttribute("rel", "noopener noreferrer");
   await expect(contact).toHaveAttribute("referrerpolicy", "no-referrer");
   await expect(page.locator("form, input, textarea, select")).toHaveCount(0);
-  await page.getByRole("link", { name: "Privacy information", exact: true }).click();
+  await page.getByRole("link", { name: "Информация о конфиденциальности", exact: true }).click();
   await expect(page).toHaveURL(`${ORIGIN}/privacy/`);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Privacy starts");
-  await expect(page.getByRole("navigation", { name: "Privacy information sections" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Конфиденциальность начинается");
+  await expect(page.getByRole("navigation", { name: "Разделы информации о конфиденциальности" })).toBeVisible();
 });
 
 test("Representative pages use local resources and resolve their own anchors", async ({ page }) => {
@@ -238,7 +238,7 @@ test("Mobile navigation and essential content work without JavaScript", async ({
     }
     await expect(page.locator(".home-industry-fallback a")).toHaveCount(7);
     await expectLocalAppScreenshots(page);
-    const useCases = page.locator("#use-cases").getByRole("list", { name: "AI use cases" }).getByRole("link");
+    const useCases = page.locator("#use-cases").getByRole("list", { name: "Сценарии применения ИИ" }).getByRole("link");
     const useCaseRoutes = ["/agents/", "/agents/", "/systems/", "/platform/", "/deployment/"];
     await expect(useCases).toHaveCount(5);
     for (const [index, route] of useCaseRoutes.entries()) {
@@ -248,18 +248,18 @@ test("Mobile navigation and essential content work without JavaScript", async ({
 
     const menu = page.locator("[data-mobile-navigation]");
     await menu.locator(":scope > summary").click();
-    const navigation = page.getByRole("navigation", { name: "Mobile navigation" });
+    const navigation = page.getByRole("navigation", { name: "Мобильная навигация" });
     await expect(navigation).toBeVisible();
-    await navigation.getByText("Platform", { exact: true }).click();
+    await navigation.getByText("Платформа", { exact: true }).click();
     await navigation.getByRole("link", { name: /^Century Agents/ }).click();
     await expect(page).toHaveURL(`${ORIGIN}/agents/`);
     await expectLocalAppScreenshots(page);
-    await expect(page.locator("footer").getByRole("link", { name: "Get in touch", exact: true })).toBeVisible();
+    await expect(page.locator("footer").getByRole("link", { name: "Связаться с нами", exact: true })).toBeVisible();
 
     await page.goto("/platform/");
-    await expect(page.getByRole("heading", { name: "Integrations", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Интеграции", exact: true })).toBeVisible();
     await page.goto("/deployment/");
-    for (const name of ["Define what the workflow must do", "Measure the result on real work", "Train the people who will keep it working"]) {
+    for (const name of ["Определите, что должен делать рабочий процесс", "Измеряйте результат на реальной работе", "Обучите тех, кто будет сопровождать решение"]) {
       await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
     }
     await page.goto("/ai-gateway/");
@@ -272,12 +272,12 @@ test("Mobile navigation and essential content work without JavaScript", async ({
 test("Menus, screenshot links and security FAQs support keyboard navigation", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await expect(page.getByRole("link", { name: "Перейти к содержимому" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
 
   await page.goto("/");
-  const platform = page.getByRole("navigation", { name: "Main navigation", exact: true }).locator("details").filter({ has: page.locator("summary", { hasText: "Platform" }) });
+  const platform = page.getByRole("navigation", { name: "Основная навигация", exact: true }).locator("details").filter({ has: page.locator("summary", { hasText: "Платформа" }) });
   const toggle = platform.locator("summary");
   await tabTo(page, toggle);
   await page.keyboard.press("Enter");
@@ -315,35 +315,35 @@ test("Menus, screenshot links and security FAQs support keyboard navigation", as
 
 test("Product explorers keep keyboard focus and displayed panels in sync", async ({ page }) => {
   await page.goto("/platform/");
-  const layers = page.getByRole("tablist", { name: "Explore AI Platform infrastructure" });
-  await layers.getByRole("tab", { name: "Security & governance", exact: true }).focus();
+  const layers = page.getByRole("tablist", { name: "Подробнее об инфраструктуре ИИ-платформы" });
+  await layers.getByRole("tab", { name: "Безопасность, управление и контроль", exact: true }).focus();
   await page.keyboard.press("ArrowDown");
-  await expect(layers.getByRole("tab", { name: "Quality & activity", exact: true })).toBeFocused();
-  await expect(page.getByRole("tabpanel", { name: "Quality & activity", exact: true })).toBeVisible();
+  await expect(layers.getByRole("tab", { name: "Качество и действия", exact: true })).toBeFocused();
+  await expect(page.getByRole("tabpanel", { name: "Качество и действия", exact: true })).toBeVisible();
   await page.keyboard.press("End");
-  await expect(layers.getByRole("tab", { name: "Security & governance", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(layers.getByRole("tab", { name: "Безопасность, управление и контроль", exact: true })).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Home");
-  await expect(layers.getByRole("tab", { name: "Quality & activity", exact: true })).toBeFocused();
+  await expect(layers.getByRole("tab", { name: "Качество и действия", exact: true })).toBeFocused();
 
 });
 
 test("Deployment phases and installation details support keyboard navigation", async ({ page }) => {
   await page.goto("/deployment/");
-  const phases = page.getByRole("tablist", { name: "Deployment phases" });
-  await phases.getByRole("tab", { name: "Prepare", exact: true }).focus();
+  const phases = page.getByRole("tablist", { name: "Этапы внедрения" });
+  await phases.getByRole("tab", { name: "Подготовка", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
-  await expect(phases.getByRole("tab", { name: "Build & validate", exact: true })).toBeFocused();
-  await expect(page.getByRole("tabpanel", { name: "Build & validate", exact: true })).toBeVisible();
+  await expect(phases.getByRole("tab", { name: "Разработка и проверка", exact: true })).toBeFocused();
+  await expect(page.getByRole("tabpanel", { name: "Разработка и проверка", exact: true })).toBeVisible();
   await page.keyboard.press("End");
-  await expect(phases.getByRole("tab", { name: "Operate & improve", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(phases.getByRole("tab", { name: "Эксплуатация и улучшение", exact: true })).toHaveAttribute("aria-selected", "true");
   await page.keyboard.press("Home");
-  await expect(phases.getByRole("tab", { name: "Prepare", exact: true })).toBeFocused();
-  await expect(page.getByRole("tabpanel", { name: "Prepare", exact: true })).toBeVisible();
+  await expect(phases.getByRole("tab", { name: "Подготовка", exact: true })).toBeFocused();
+  await expect(page.getByRole("tabpanel", { name: "Подготовка", exact: true })).toBeVisible();
   const installation = page.locator("#deployment-options details");
   await installation.locator("summary").focus();
   await page.keyboard.press("Enter");
   await expect(installation).toHaveAttribute("open", "");
-  await expect(installation.getByText("Identity & data", { exact: true })).toBeVisible();
+  await expect(installation.getByText("Идентификация и данные", { exact: true })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(installation).not.toHaveAttribute("open");
 });
@@ -373,8 +373,8 @@ test("Mobile layouts and reduced motion remain usable", async ({ page }, testInf
     expect(await page.locator("html").evaluate((node) => getComputedStyle(node).scrollSnapType)).toBe("none");
     const contactCta = page.locator(`#contact a[href="${TELEGRAM}"]`);
     for (const links of [
-      page.locator("[data-site-header]").getByRole("link", { name: "Century home", exact: true }),
-      page.locator("[data-site-header]").getByRole("link", { name: "Get in touch", exact: true }),
+      page.locator("[data-site-header]").getByRole("link", { name: "Главная Century", exact: true }),
+      page.locator("[data-site-header]").getByRole("link", { name: "Связаться с нами", exact: true }),
       page.locator("#home a"),
       contactCta,
       page.locator(".app-capture-open"),
@@ -417,7 +417,7 @@ for (const width of [360, 768, 1440]) {
       expect((box?.x ?? 0) + (box?.width ?? 0), route).toBeLessThanOrEqual(width + 1);
       await expectNoHorizontalOverflow(page);
       await expect(page.locator(".footer-wordmark")).toHaveCount(0);
-      await expect(page.getByRole("navigation", { name: "Footer navigation" })).toBeVisible();
+      await expect(page.getByRole("navigation", { name: "Навигация в подвале сайта" })).toBeVisible();
     }
     expect(errors).toEqual([]);
   });
@@ -426,19 +426,19 @@ for (const width of [360, 768, 1440]) {
 test("Guide categories filter the library and keep articles reachable", async ({ page }) => {
   await page.goto("/blog/");
   const library = page.locator(".co-library");
-  const filters = library.getByRole("group", { name: "Filter guides by category" });
+  const filters = library.getByRole("group", { name: "Фильтровать руководства по категории" });
   await expect(library.getByRole("article")).toHaveCount(4);
-  await filters.getByRole("button", { name: "Knowledge", exact: true }).click();
-  await expect(filters.getByRole("button", { name: "Knowledge", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await filters.getByRole("button", { name: "Знания", exact: true }).click();
+  await expect(filters.getByRole("button", { name: "Знания", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(library.getByRole("article")).toHaveCount(1);
-  await expect(library.getByRole("status")).toHaveText("1 guide in knowledge");
+  await expect(library.getByRole("status")).toHaveText("1 руководство из категории «Знания»");
   await library.getByRole("article").getByRole("link").click();
   await expect(page).toHaveURL(`${ORIGIN}/blog/answers-need-sources/`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.goto("/blog/");
-  await filters.getByRole("button", { name: "Deployment", exact: true }).click();
+  await filters.getByRole("button", { name: "Развёртывание", exact: true }).click();
   await expect(library.getByRole("article")).toHaveCount(1);
-  await filters.getByRole("button", { name: "All guides", exact: true }).click();
+  await filters.getByRole("button", { name: "Все руководства", exact: true }).click();
   await expect(library.getByRole("article")).toHaveCount(4);
 });
 

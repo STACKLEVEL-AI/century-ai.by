@@ -15,24 +15,24 @@
     "CRM",
     "Century"
   ],
-  "src/app/(en)/agents/page.tsx": [
+  "src/templates/app/agents/page.tsx": [
     "Century Agents"
   ],
-  "src/app/(en)/ai-gateway/page.tsx": [
+  "src/templates/app/ai-gateway/page.tsx": [
     "AI Gateway",
     "Century",
     "Century AI Gateway"
   ],
-  "src/app/(en)/ai-transformation/page.tsx": [
+  "src/templates/app/ai-transformation/page.tsx": [
     "AI Platform",
     "RPA"
   ],
-  "src/app/(en)/platform/page.tsx": [
+  "src/templates/app/platform/page.tsx": [
     "AI Platform",
     "Century",
     "Century AI Platform"
   ],
-  "src/app/(en)/systems/page.tsx": [
+  "src/templates/app/systems/page.tsx": [
     "Century Systems"
   ],
   "src/components/company/CompanyElements.tsx": [
@@ -107,10 +107,10 @@
     "Century",
     "Vitali Bakhmat"
   ],
-  "src/app/(en)/contact/page.tsx": [
+  "src/templates/app/contact/page.tsx": [
     "Vitali Bakhmat"
   ],
-  "src/app/(en)/press/page.tsx": [
+  "src/templates/app/press/page.tsx": [
     "Century,"
   ],
   "src/components/HomeTeam.tsx": [
