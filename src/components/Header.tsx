@@ -1,210 +1,218 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import { headerNavigation, type HeaderNavigationGroup } from "@/lib/header-navigation";
+import TelegramLink from "./TelegramLink";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { LOCALE } from "@/lib/locale";
+import styles from "./Header.module.css";
 
-export default function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
-  const lastScrollY = useRef(0);
-  const upScrollAccum = useRef(0);
-  const downScrollAccum = useRef(0);
-
-  useEffect(() => {
-    lastScrollY.current = window.scrollY;
-  }, []);
-
-  const toggleMenu = useCallback(() => {
-    setMenuOpen((prev) => !prev);
-  }, []);
-
-  const closeMenu = useCallback(() => {
-    setMenuOpen(false);
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => {
-      if (menuOpen) return;
-      const current = window.scrollY;
-      const delta = current - lastScrollY.current;
-
-      if (delta > 0) {
-        upScrollAccum.current = 0;
-        downScrollAccum.current += delta;
-        if (downScrollAccum.current >= 40 && current > 80) {
-          setHidden(true);
-        }
-      } else {
-        downScrollAccum.current = 0;
-        upScrollAccum.current += Math.abs(delta);
-        if (upScrollAccum.current >= 40) {
-          setHidden(false);
-        }
-      }
-
-      lastScrollY.current = current;
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [menuOpen]);
-
-  useEffect(() => {
-    const onMouseMove = (e: MouseEvent) => {
-      if (Math.abs(e.movementY) < 3 && Math.abs(e.movementX) < 3) return;
-      if (e.clientY < 80) setHidden(false);
-    };
-    window.addEventListener("mousemove", onMouseMove);
-    return () => window.removeEventListener("mousemove", onMouseMove);
-  }, []);
-
-  useEffect(() => {
-    let resizeTimer: ReturnType<typeof setTimeout>;
-
-    const onResize = () => {
-      if (window.innerWidth > 1280) setMenuOpen(false);
-
-      // Отключаем transition на время ресайза
-      document.querySelector(".main-nav")?.classList.add("no-transition");
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => {
-        document.querySelector(".main-nav")?.classList.remove("no-transition");
-      }, 150);
-    };
-
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.removeEventListener("resize", onResize);
-      clearTimeout(resizeTimer);
-    };
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
-  useEffect(() => {
-    const navLinks = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>('.main-nav a[href^="#"]'),
-    );
-    const sections = navLinks
-      .map((link) => {
-        const sel = link.getAttribute("href");
-        if (!sel) return null;
-        const section = document.querySelector(sel);
-        return section ? { link, section } : null;
-      })
-      .filter(Boolean) as { link: HTMLAnchorElement; section: Element }[];
-
-    if (!("IntersectionObserver" in window) || sections.length === 0) return;
-
-    const visibility = new Map<Element, number>();
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          visibility.set(
-            entry.target,
-            entry.isIntersecting ? entry.intersectionRatio : 0,
-          );
-        });
-
-        let active: Element | null = null;
-        let maxRatio = 0;
-
-        sections.forEach(({ section }) => {
-          const ratio = visibility.get(section) || 0;
-          if (ratio > maxRatio) {
-            maxRatio = ratio;
-            active = section;
-          }
-        });
-
-        if (!active) return;
-
-        sections.forEach(({ link, section }) => {
-          link.classList.toggle("is-active", section === active);
-        });
-      },
-      {
-        threshold: [0.2, 0.45, 0.7],
-        rootMargin: "-26% 0px -44% 0px",
-      },
-    );
-
-    sections.forEach(({ section }) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
-
+function PressCard() {
   return (
+    <aside className={styles.press} aria-label="Century press resources">
+      <p className={styles.pressLabel}>Company &amp; press</p>
+      <a className={styles.pressCard} href="/press/">
+        <div className={styles.pressImage}>
+          <img src="/media/stock/scene-control.webp" alt="" width={960} height={540} loading="lazy" />
+          <img className={styles.pressWordmark} src="/brand/century-logo-white.svg" alt="" width={221} height={58} />
+        </div>
+        <span className={styles.pressTitle}>A clear introduction to Century</span>
+        <span className={styles.pressRead}>Explore company resources</span>
+      </a>
+    </aside>
+  );
+}
+
+function GroupContent({ group }: { group: HeaderNavigationGroup }) {
+  return (
+    <div className={styles.groupContent + " " + styles[group.id]}>
+      <div className={styles.linkGrid}>
+        {group.links.map(link => (
+          <a href={link.href} className={styles.menuLink} key={link.href}>
+            <span>{link.title}</span>
+            {link.description && <small>{link.description}</small>}
+          </a>
+        ))}
+      </div>
+      {group.id === "company" && <PressCard />}
+    </div>
+  );
+}
+
+export default function Header({ variant = "overlay", showAnnouncement = true }: { variant?: "overlay" | "light"; showAnnouncement?: boolean }) {
+  const header = useRef<HTMLElement>(null);
+  const announcement = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverOpened = useRef<HTMLDetailsElement | null>(null);
+  const keyboardInput = useRef(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  function cancelClose() {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  }
+
+  function closeMenus() {
+    cancelClose();
+    header.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach(menu => { menu.open = false; });
+    hoverOpened.current = null;
+  }
+
+  useEffect(() => {
+    const root = header.current;
+    if (!root) return;
+    const onScroll = () => {
+      const announcementHeight = announcement.current?.offsetHeight ?? 0;
+      root.style.setProperty("--visible-announcement-height", Math.max(0, announcementHeight - window.scrollY) + "px");
+      setScrolled(window.scrollY > announcementHeight);
+    };
+    const onPointerDown = (event: globalThis.PointerEvent) => {
+      keyboardInput.current = false;
+      if (!root.contains(event.target as Node)) closeMenus();
+    };
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      keyboardInput.current = true;
+      if (event.key !== "Escape") return;
+      const open = Array.from(root.querySelectorAll<HTMLDetailsElement>("[data-header-disclosure][open]"));
+      if (!open.length) return;
+      const active = open.find(menu => menu.contains(document.activeElement)) ?? open[0];
+      closeMenus();
+      active.querySelector<HTMLElement>(":scope > summary")?.focus();
+      event.preventDefault();
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      // During a native Tab transition activeElement can briefly be BODY.
+      // relatedTarget identifies the next control without closing its panel.
+      if (event.relatedTarget instanceof Node) {
+        if (!root.contains(event.relatedTarget)) closeMenus();
+        return;
+      }
+      window.requestAnimationFrame(() => {
+        if (!root.contains(document.activeElement)) closeMenus();
+      });
+    };
+    const breakpoint = window.matchMedia("(max-width: 879px)");
+    const onBreakpoint = () => { closeMenus(); onScroll(); };
+
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    root.addEventListener("focusout", onFocusOut);
+    breakpoint.addEventListener("change", onBreakpoint);
+    return () => {
+      cancelClose();
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+      root.removeEventListener("focusout", onFocusOut);
+      breakpoint.removeEventListener("change", onBreakpoint);
+    };
+  }, []);
+
+  function openOnHover(event: PointerEvent<HTMLDetailsElement>) {
+    if (event.pointerType !== "mouse" || !window.matchMedia("(hover: hover)").matches) return;
+    cancelClose();
+    const menu = event.currentTarget;
+    const focused = header.current?.querySelector<HTMLDetailsElement>("[data-desktop-menu][open]:focus-within");
+    if (keyboardInput.current && focused && focused !== menu) return;
+    if (!menu.open) {
+      header.current?.querySelectorAll<HTMLDetailsElement>("[data-header-disclosure][open]").forEach(other => { other.open = false; });
+      menu.open = true;
+      hoverOpened.current = menu;
+    }
+  }
+
+  function closeAfterHover(event: PointerEvent<HTMLDetailsElement>) {
+    if (event.pointerType !== "mouse") return;
+    const menu = event.currentTarget;
+    cancelClose();
+    closeTimer.current = setTimeout(() => {
+      if (keyboardInput.current && menu.contains(document.activeElement)) return;
+      menu.open = false;
+      if (hoverOpened.current === menu) hoverOpened.current = null;
+    }, 160);
+  }
+
+  function onSummaryClick(event: MouseEvent<HTMLElement>) {
+    const menu = event.currentTarget.parentElement as HTMLDetailsElement;
+    // Pointer entry opens the panel before the click arrives. The first click
+    // should keep that panel open; subsequent clicks retain native toggling.
+    if (event.detail > 0 && hoverOpened.current === menu && menu.open) {
+      event.preventDefault();
+      hoverOpened.current = null;
+    }
+  }
+
+  function onSummaryKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    cancelClose();
+    const menu = event.currentTarget.parentElement as HTMLDetailsElement;
+    menu.open = true;
+    const links = menu.querySelectorAll<HTMLAnchorElement>("a[href]");
+    (event.key === "ArrowDown" ? links[0] : links[links.length - 1])?.focus();
+  }
+
+  return <>
+    <a className="skip-link" href="#main-content">Skip to content</a>
+    {showAnnouncement && <div ref={announcement} className={styles.announcement}>
+      <span>From AI ambition to everyday impact</span>
+      <a href="/deployment/">Discover our approach<ArrowRight size={14} aria-hidden="true" /></a>
+    </div>}
     <header
-      ref={headerRef}
-      className={`site-header${hidden ? " is-hidden" : ""} ${menuOpen ? " menu-open" : ""} shell`}
+      ref={header}
+      data-site-header
+      className={[styles.header, variant === "light" ? styles.light : "", showAnnouncement ? styles.withAnnouncement : "", scrolled ? styles.scrolled : ""].filter(Boolean).join(" ")}
+      onClick={event => { if ((event.target as Element).closest("a[href]")) closeMenus(); }}
     >
-      <div className="header-main">
-        <a
-          href="#home"
-          className="logo"
-          aria-label="Century by Stacklevel Group"
-        >
-          <span className="logo-line-two">
-            <Image
-              className="logo-stacklevel"
-              src="/assets/sl.png"
-              alt="Stacklevel Group logo"
-              width={300}
-              height={23}
-              priority
-            />
-          </span>
+      <div className={styles.bar}>
+        <a className={styles.brand} href="/" aria-label="Century home">
+          <img className={styles.whiteLogo} src="/brand/century-logo-white.svg" alt="Century" width={221} height={58} />
+          <img className={styles.blackLogo} src="/brand/century-logo.svg" alt="" width={221} height={58} />
         </a>
-
-        <button
-          className={`burger-btn${menuOpen ? " is-active" : ""}`}
-          type="button"
-          onClick={toggleMenu}
-          aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
-          aria-expanded={menuOpen}
-        >
-          <span className="burger-line" />
-          <span className="burger-line" />
-          <span className="burger-line" />
-        </button>
-
-        <nav
-          className={`main-nav${menuOpen ? " is-open" : ""}`}
-          aria-label="Основная навигация"
-        >
-          <a href="#why-now" onClick={closeMenu}>
-            Задачи&nbsp;CDTO
-          </a>
-          <a href="#narrative" onClick={closeMenu}>
-            Дорожная&nbsp;карта
-          </a>
-          <a href="#platform" onClick={closeMenu}>
-            Контур
-          </a>
-          <a href="#scenarios" onClick={closeMenu}>
-            Кейсы
-          </a>
-          <a href="#motion" onClick={closeMenu}>
-            Преимущества
-          </a>
-          <a href="#contact" className="nav-cta" onClick={closeMenu}>
-            Рабочая сессия
-          </a>
+        <nav className={styles.desktop} aria-label="Main navigation">
+          {headerNavigation.map(group => (
+            <details
+              className={styles.dropdown}
+              name="desktop-navigation"
+              data-header-disclosure
+              data-desktop-menu
+              key={group.id}
+              onPointerEnter={openOnHover}
+              onPointerLeave={closeAfterHover}
+            >
+              <summary onClick={onSummaryClick} onKeyDown={onSummaryKeyDown}>{group.label}</summary>
+              <div className={styles.panel}><div className={styles.panelInner}><GroupContent group={group} /></div></div>
+            </details>
+          ))}
+          <a className={styles.blog} href="/blog/" onPointerEnter={() => {
+            if (!keyboardInput.current) closeMenus();
+          }}>Blog</a>
         </nav>
-
-        <div className="header-tools">
-          <a href="#contact" className="header-cta" onClick={closeMenu}>
-            Рабочая сессия
-          </a>
+        <div className={styles.actions}>
+          <LanguageSwitcher locale={LOCALE} />
+          <TelegramLink className={styles.contact}>Get in touch</TelegramLink>
+          <details className={styles.mobile} name="desktop-navigation" data-header-disclosure data-mobile-navigation>
+            <summary aria-label="Navigation menu">
+              <Menu className={styles.menuIcon} size={24} strokeWidth={1.5} aria-hidden="true" />
+              <X className={styles.closeIcon} size={24} strokeWidth={1.5} aria-hidden="true" />
+            </summary>
+            <nav aria-label="Mobile navigation" className={styles.mobilePanel}>
+              {headerNavigation.map(group => (
+                <details className={styles.mobileGroup} key={group.id} name="mobile-navigation-group">
+                  <summary>{group.label}<ChevronDown size={20} strokeWidth={1.5} aria-hidden="true" /></summary>
+                  <GroupContent group={group} />
+                </details>
+              ))}
+              <a className={styles.mobileBlog} href="/blog/">Blog</a>
+            </nav>
+          </details>
         </div>
       </div>
     </header>
-  );
+    {variant === "light" && <div className={styles.spacer} aria-hidden="true" />}
+  </>;
 }
+

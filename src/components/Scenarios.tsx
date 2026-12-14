@@ -1,165 +1,73 @@
-'use client'
+"use client";
 
-import { useState, useCallback } from 'react'
-import { useReveal } from '@/hooks/useReveal'
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import styles from "./Scenarios.module.css";
 
-interface Agent {
-  id: string
-  title: string
-  text: string
-  badges: string[]
-}
-
-interface TabData {
-  key: string
-  label: string
-  title: string
-  intro: string
-  agents: Agent[]
-  metric: string
-}
-
-const tabs: TabData[] = [
-  {
-    key: 'retail',
-    label: 'База знаний',
-    title: 'База знаний и поддержка',
-    intro: 'Галерея агентов для помощи сотрудникам: от быстрых ответов по регламентам до триажа обращений.',
-    agents: [
-      { id: 'policy-knowledge', title: 'Агент знаний по политикам', text: 'Отвечает по внутренним регламентам с обязательной ссылкой на источник.', badges: ['RAG', 'Цитаты', 'IAM'] },
-      { id: 'support-triage', title: 'Агент триажа поддержки', text: 'Классифицирует обращения, формирует черновик ответа и маршрут в ITSM.', badges: ['RAG', 'Аудит', 'ITSM'] },
-      { id: 'onboarding-copilot', title: 'Агент онбординга', text: 'Подсказывает шаги онбординга и учебные материалы в контексте роли сотрудника.', badges: ['RAG', 'Цитаты', 'Доступ'] },
-    ],
-    metric: 'Время решения обращений, нагрузка на поддержку, качество ответов.',
-  },
-  {
-    key: 'corp',
-    label: 'Документы',
-    title: 'Документы: продажи, юристы, закупки',
-    intro: 'Набор агентов для документных потоков: создавать, проверять, согласовывать и фиксировать аргументацию.',
-    agents: [
-      { id: 'contract-risk', title: 'Агент рисков договора', text: 'Извлекает условия, рисковые пункты и отклонения от типовых шаблонов.', badges: ['RAG', 'Цитаты', 'Аудит'] },
-      { id: 'tender-summary', title: 'Агент резюме тендера', text: 'Собирает резюме тендера с сопоставлением требований, рисков и дедлайнов.', badges: ['RAG', 'Цитаты', 'IAM'] },
-      { id: 'sales-drafter', title: 'Агент коммерческих предложений', text: 'Готовит черновик КП и проверяет, что формулировки соответствуют политике компании.', badges: ['Политики', 'Аудит', 'CRM'] },
-    ],
-    metric: 'Скорость подготовки, качество документов, время до решения.',
-  },
-  {
-    key: 'risk',
-    label: 'Риски / комплаенс',
-    title: 'Риски / комплаенс',
-    intro: 'Агенты комплаенса и аудита для постоянного контроля рисков и воспроизводимых доказательств.',
-    agents: [
-      { id: 'compliance-monitor', title: 'Агент контроля политик', text: 'Проверяет ответы на соответствие ПДн, коммерческой тайне и отраслевым правилам.', badges: ['Политики', 'IAM', 'Аудит'] },
-      { id: 'audit-evidence', title: 'Агент доказательств для аудита', text: 'Формирует доказательную цепочку: вопрос, ответ, цитаты, версия политики и исполнитель.', badges: ['Цитаты', 'Аудит', 'RAG'] },
-      { id: 'incident-narrative', title: 'Агент отчета по инцидентам', text: 'Собирает картину инцидента из SIEM/ITSM и готовит отчет для риск-офиса.', badges: ['SIEM', 'ITSM', 'Аудит'] },
-    ],
-    metric: 'Стоимость ошибки, длительность аудита, число инцидентов.',
-  },
-  {
-    key: 'ops',
-    label: 'Операции',
-    title: 'Операции',
-    intro: 'Операционная галерея агентов для входящих потоков, контроля SLA и управленческой аналитики.',
-    agents: [
-      { id: 'operations-intake', title: 'Агент входящего потока операций', text: 'Извлекает данные из PDF/DOCX, валидирует поля и передает в целевой процесс.', badges: ['RAG', 'Аудит', 'DWH'] },
-      { id: 'sla-control', title: 'Агент контроля SLA', text: 'Отслеживает отклонения SLA, предлагает действие и фиксирует управленческий след.', badges: ['ITSM', 'IAM', 'Аудит'] },
-      { id: 'report-qa', title: 'Агент ответов по отчетам', text: 'Дает ответы по отчетам и метрикам из DWH с обязательным источником и временем среза.', badges: ['Цитаты', 'DWH', 'Доступ'] },
-    ],
-    metric: 'Время цикла, доля автоматизации, соблюдение SLA.',
-  },
-]
+const scenarios = [
+  { name: "Customer experience", src: "/media/century/photos/banking-advice.webp", width: 1600, height: 900, position: "84% center", title: "Service knowledge\nWith sources in view", href: "/agents/" },
+  { name: "Employee assistance", src: "/media/century/photos/employee-workspace.webp", width: 1600, height: 900, position: "50% center", portrait: true, title: "Company knowledge\nWith the right access", href: "/agents/" },
+  { name: "Business operations", src: "/media/workflows.webp", width: 1200, height: 675, position: "55% center", title: "Repeatable work\nWith people in control", href: "/systems/" },
+  { name: "A connected platform", src: "/media/knowledge.webp", width: 1200, height: 675, position: "54% center", title: "Requests to results\nOne connected cycle", href: "/platform/" },
+  { name: "Hands-on deployment", src: "/media/century/photos/team-workshop.webp", width: 1600, height: 900, position: "50% center", title: "A tested workflow\nA team ready to own it", href: "/deployment/" },
+];
 
 export default function Scenarios() {
-  const { ref, className, style } = useReveal(280)
-  const [activeTab, setActiveTab] = useState('retail')
+  const track = useRef<HTMLUListElement>(null);
+  const [canPrevious, setCanPrevious] = useState(false);
+  const [canNext, setCanNext] = useState(false);
 
-  const openWorkflow = useCallback((agentId: string) => {
-    window.dispatchEvent(
-      new CustomEvent('openWorkflowDrawer', { detail: agentId })
-    )
-  }, [])
+  useEffect(() => {
+    const element = track.current;
+    if (!element) return;
+    const update = () => {
+      setCanPrevious(element.scrollLeft > 2);
+      setCanNext(element.scrollLeft + element.clientWidth < element.scrollWidth - 2);
+    };
+    update();
+    element.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    observer?.observe(element);
+    return () => {
+      element.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      observer?.disconnect();
+    };
+  }, []);
 
-  return (
-    <section
-      ref={ref as React.RefObject<HTMLElement>}
-      className={`section scenarios ${className}`}
-      id="scenarios"
-      style={style}
-    >
-      <div className="shell section-head">
-        <h2>Сценарии первых 90 дней</h2>
-        <p>
-          Выберите направление — получите примеры сценариев, метрики эффекта и
-          формат контроля качества.
-        </p>
+  const scroll = (direction: number) => {
+    const element = track.current;
+    if (!element) return;
+    const card = element.firstElementChild as HTMLElement | null;
+    const distance = card ? card.offsetWidth + 24 : element.clientWidth * 0.8;
+    element.scrollBy({
+      left: direction * distance,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  };
+
+  return <section className={styles.section} id="use-cases" aria-labelledby="use-cases-title">
+    <div className={`shell ${styles.heading}`}>
+      <div><p className="eyebrow">Where AI becomes useful</p><h2 id="use-cases-title">Real work<br />A clear path forward</h2></div>
+      <div className={styles.introduction}>
+        <p>Capture requests from your teams, assess readiness and expected value, then choose the right approach for each task and define where people stay in control</p>
+        <div className={styles.controls} aria-label="Browse use cases">
+          <button type="button" aria-label="Previous use case" aria-controls="scenario-track" disabled={!canPrevious} onClick={() => scroll(-1)}><ArrowLeft size={20} aria-hidden="true" /></button>
+          <button type="button" aria-label="Next use case" aria-controls="scenario-track" disabled={!canNext} onClick={() => scroll(1)}><ArrowRight size={20} aria-hidden="true" /></button>
+        </div>
       </div>
-
-      <div
-        className="shell scenario-tabs"
-        role="tablist"
-        aria-label="Сценарии внедрения"
-      >
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            className={`tab-btn${activeTab === t.key ? ' is-active' : ''}`}
-            type="button"
-            role="tab"
-            aria-selected={activeTab === t.key}
-            aria-controls={`panel-${t.key}`}
-            tabIndex={activeTab === t.key ? 0 : -1}
-            onClick={() => setActiveTab(t.key)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="shell scenario-panels">
-        {tabs.map((t) => (
-          <article
-            key={t.key}
-            className={`scenario-panel${activeTab === t.key ? ' is-active' : ''}`}
-            id={`panel-${t.key}`}
-            role="tabpanel"
-            hidden={activeTab !== t.key}
-          >
-            <div className="scenario-main">
-              <h3>{t.title}</h3>
-              <p className="scenario-intro">{t.intro}</p>
-
-              <div className="agent-grid">
-                {t.agents.map((a) => (
-                  <article className="agent-card" key={a.id}>
-                    <p className="agent-kicker">{a.title}</p>
-                    <p>{a.text}</p>
-                    <ul
-                      className="agent-badges"
-                      aria-label="Функции агента"
-                    >
-                      {a.badges.map((b) => (
-                        <li key={b}>{b}</li>
-                      ))}
-                    </ul>
-                    <button
-                      className="agent-workflow-btn"
-                      type="button"
-                      onClick={() => openWorkflow(a.id)}
-                    >
-                      Сценарий
-                    </button>
-                  </article>
-                ))}
-              </div>
-            </div>
-            <aside className="scenario-aside">
-              <p>Метрики эффекта</p>
-              <span>{t.metric}</span>
-            </aside>
-          </article>
-        ))}
-      </div>
-    </section>
-  )
+    </div>
+    <ul className={styles.track} id="scenario-track" ref={track} aria-label="AI use cases">
+      {scenarios.map(({ name, src, width, height, position, portrait, title, href }) => <li className={styles.item} key={name}>
+        <a className={portrait ? `${styles.card} ${styles.portrait}` : styles.card} href={href}>
+          <img src={src} style={{ objectPosition: position }} alt="" width={width} height={height} loading="lazy" decoding="async" />
+          <h3>{title.split("\n").map((line, index) => <span key={line}>{index > 0 && <br />}{line}</span>)}</h3>
+          <ArrowUpRight className={styles.arrow} size={23} strokeWidth={1.5} aria-hidden="true" />
+          <span className={styles.label}>{name}</span>
+        </a>
+      </li>)}
+    </ul>
+  </section>;
 }
+

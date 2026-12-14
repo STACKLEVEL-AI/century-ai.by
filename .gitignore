@@ -14,10 +14,6 @@ build/
 .DS_Store
 *.pem
 Thumbs.db
-output/
-*.orig
-*.rej
-.codex-*.log
 
 # debug
 npm-debug.log*
@@ -25,13 +21,55 @@ yarn-debug.log*
 yarn-error.log*
 
 # env
-.env
-.env.*
-!.env.example
-!**/.env.example
 .env*.local
 .env*.production
 
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local implementation notes and browser checks
+.superpowers/
+playwright-report/
+test-results/
+
+# All translations are generated from shared sources and reviewed catalogs.
+src/generated/
+src/app/(de)/
+src/app/(pl)/
+src/app/(uk)/
+src/app/(fr)/
+src/app/(be)/
+src/app/(it)/
+src/app/(es)/
+src/app/(sr)/
+src/app/(nl)/
+src/app/(ro)/
+src/app/(cs)/
+public/media/de/
+public/media/pl/
+public/media/uk/
+public/media/fr/
+public/media/be/
+public/media/it/
+public/media/es/
+public/media/sr/
+public/media/nl/
+public/media/ro/
+public/media/cs/
+public/og/century-ai-eu-de.png
+public/og/century-ai-pl.png
+public/og/century-ai-uk.png
+public/og/century-ai-fr.png
+public/og/century-ai-be.png
+public/og/century-ai-it.png
+public/og/century-ai-es.png
+public/og/century-ai-sr.png
+public/og/century-ai-nl.png
+public/og/century-ai-ro.png
+public/og/century-ai-cs.png
+.localizations/
+
+# Legacy generated paths are removed by the unified compiler.
+src/localized/
+public/uk/

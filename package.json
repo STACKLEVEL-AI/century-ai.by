@@ -4,26 +4,36 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/verify-public-media.mjs",
-    "build": "next build && node scripts/postexport.mjs",
-    "start": "next start",
-    "lint": "eslint ."
+    "build": "next build",
+    "postbuild": "node scripts/postbuild.mjs",
+    "typecheck": "tsc --noEmit",
+    "check:export": "node scripts/verify-export.mjs",
+    "test:e2e": "playwright test",
+    "assets:og": "node scripts/create-og.mjs",
+    "assets:film": "node scripts/create-enterprise-film.mjs",
+    "localize": "node scripts/i18n/generate.mjs",
+    "predev": "npm run localize",
+    "prebuild": "npm run localize",
+    "pretypecheck": "npm run localize",
+    "locales:generate": "npm run localize",
+    "locales:check": "node scripts/i18n/generate.mjs --check",
+    "test:i18n": "node --test scripts/i18n/*.test.mjs scripts/test-localization-runtime.mjs"
   },
   "dependencies": {
-    "gsap": "^3.15.0",
-    "lucide-react": "^0.575.0",
-    "next": "^16.3.3",
+    "lucide-react": "^0.563.0",
+    "next": "^15.5.28",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.2",
-    "@types/node": "^25.3.0",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "eslint": "^9.39.3",
-    "eslint-config-next": "^16.1.6",
-    "tailwindcss": "^4.3.2",
-    "typescript": "^5.9.3"
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "sharp": "^0.35.5",
+    "typescript": "^5.7.0"
+  },
+  "overrides": {
+    "postcss": "^8.5.23"
   }
 }

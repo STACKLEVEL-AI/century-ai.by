@@ -1,0 +1,33 @@
+/* Homepage composition. Inner pages retain their independently scoped layouts. */
+.century-home .hero { --home-header-height: 60px; height: auto; min-height: calc(100svh - 48px); max-height: none; }
+.century-home .hero-layout { height: auto; min-height: inherit; padding-block: calc(var(--home-header-height) + clamp(24px, 4svh, 56px)) clamp(24px, 4svh, 56px); }
+.century-home .hero-shade { background: linear-gradient(180deg, #07141759, #07141785 50%, #07141770); }
+.century-home .principles-strip { padding-block: 58px 48px; }
+.century-home .principles-inner { gap: 32px; }
+.century-home .principles-inner > p { font-size: 19px; }
+.century-home .platform-section { padding-top: 105px; }
+.century-home .platform-heading { max-width: 780px; margin-inline: auto; text-align: center; }
+.century-home .platform-heading > .eyebrow { justify-content: center; }
+.century-home .platform-heading > p:not(.eyebrow) { margin-inline: auto; }
+.century-home .app-platform-captures { padding-bottom: 80px; }
+
+@media (min-width: 1600px) {
+  .century-home .hero h1 { font-size: 90px; }
+}
+@media (max-width: 879px) {
+  .century-home .hero { --home-header-height: 68px; }
+}
+@media (max-width: 640px) {
+  .century-home .hero h1 { font-size: clamp(37px, 9.3vw, 56px); }
+  .century-home .hero-lead { font-size: 15px; }
+  .century-home .principles-strip { padding: 42px 0 30px; }
+  .century-home .principles-inner { gap: 26px; }
+  .century-home .principles-inner li { font-size: 20px; }
+  .century-home .platform-section { padding-top: 72px; }
+  .century-home .platform-heading h2 { font-size: 39px; }
+  .century-home .app-platform-captures { padding-bottom: 54px; }
+}
+@media (forced-colors: active) {
+  .century-home .hero-film { display: none; }
+  .century-home .hero-shade { background: Canvas; }
+}
