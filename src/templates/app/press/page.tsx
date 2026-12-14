@@ -19,18 +19,21 @@ export default function PressPage() {
         </section>
         <section className="co-section co-warm" id="brand-materials">
           <div className="shell">
-            <div className="co-section-top"><CompanyHeading eyebrow="Brand materials" title={<>The Century<br />wordmark</>} /><p>Our original Century wordmark, in black and white. Download the supplied vector artwork for a clear introduction to the company</p></div>
+            <div className="co-section-top"><CompanyHeading eyebrow="Brand materials" title={<>Wordmark<br />and monogram</>} /><p>The Century wordmark and monogram in light and dark versions. Download the original PNG files for profiles, presentations and company materials.</p></div>
             <div className="co-brand-grid">
-              <a className="co-brand-asset" href="/brand/century-logo.svg" download="century-logo.svg"><div className="co-brand-specimen"><Image src="/brand/century-logo.svg" alt="Century black wordmark" width={442} height={116} /></div><div className="co-brand-download"><span>Black SVG<small>For light backgrounds</small></span><ArrowDown size={20} aria-hidden="true" /></div></a>
-              <a className="co-brand-asset" href="/brand/century-logo-white.svg" download="century-logo-white.svg"><div className="co-brand-specimen co-brand-specimen-dark"><Image src="/brand/century-logo-white.svg" alt="Century white wordmark" width={442} height={116} /></div><div className="co-brand-download"><span>White SVG<small>For dark backgrounds</small></span><ArrowDown size={20} aria-hidden="true" /></div></a>
+              <a className="co-brand-asset" href="/brand/century-avatar-white.png" download="century-avatar-white.png"><div className="co-brand-specimen"><Image src="/brand/century-logo.svg" alt="Century dark wordmark" width={442} height={116} /></div><div className="co-brand-download"><span>Dark wordmark<small>PNG · light background</small></span><ArrowDown size={20} aria-hidden="true" /></div></a>
+              <a className="co-brand-asset" href="/brand/century-avatar-black.png" download="century-avatar-black.png"><div className="co-brand-specimen co-brand-specimen-dark"><Image src="/brand/century-logo-white.svg" alt="Century white wordmark" width={442} height={116} /></div><div className="co-brand-download"><span>White wordmark<small>PNG · dark background</small></span><ArrowDown size={20} aria-hidden="true" /></div></a>
+              <a className="co-brand-asset" href="/brand/century-monogram-white.png" download="century-monogram-white.png"><div className="co-brand-specimen co-brand-specimen-monogram"><Image src="/brand/century-symbol.svg" alt="Century dark monogram" width={80} height={100} /></div><div className="co-brand-download"><span>Dark monogram<small>PNG · light background</small></span><ArrowDown size={20} aria-hidden="true" /></div></a>
+              <a className="co-brand-asset" href="/brand/century-monogram-black.png" download="century-monogram-black.png"><div className="co-brand-specimen co-brand-specimen-dark co-brand-specimen-monogram"><Image src="/brand/century-symbol-white.svg" alt="Century white monogram" width={80} height={100} /></div><div className="co-brand-download"><span>White monogram<small>PNG · dark background</small></span><ArrowDown size={20} aria-hidden="true" /></div></a>
             </div>
-            <div className="co-brand-guidance"><p>Use the supplied artwork unchanged. Leave clear space on every side at least equal to the height of the letter “C”. Keep the wordmark at least 80 px wide on screen or 20 mm in print.</p><span>Original Lato SemiBold (600) lettering<br />SVG · transparent background · vector format</span></div>
+            <div className="co-brand-guidance"><p>Use the supplied proportions and colours. Keep clear space around the mark and choose a light or dark version with enough contrast.</p><span>Original brand artwork<br />PNG · 2048 × 2048 px</span></div>
             <div className="co-brand-palette" role="group" aria-labelledby="brand-palette-title">
-              <div><h3 className="co-brand-palette-title" id="brand-palette-title">Brand colours</h3><p>Use blue sparingly for key actions and accents. Keep the wordmark black on light backgrounds or white on dark backgrounds, with clear contrast.</p></div>
+              <div><h3 className="co-brand-palette-title" id="brand-palette-title">Brand colours</h3><p>Use graphite, grey and white for brand materials. Preserve the supplied logo colours and keep a clear contrast with the background.</p></div>
               <ul className="co-brand-swatches">
+                <li><span className="co-brand-swatch co-brand-swatch-graphite" aria-hidden="true" /><span>Graphite<code>#1F2328</code></span></li>
+                <li><span className="co-brand-swatch co-brand-swatch-grey" aria-hidden="true" /><span>Grey<code>#4C4F53</code></span></li>
+                <li><span className="co-brand-swatch co-brand-swatch-light-grey" aria-hidden="true" /><span>Light grey<code>#F8F8F9</code></span></li>
                 <li><span className="co-brand-swatch co-brand-swatch-white" aria-hidden="true" /><span>White<code>#FFFFFF</code></span></li>
-                <li><span className="co-brand-swatch co-brand-swatch-blue" aria-hidden="true" /><span>Accent blue<code>#240CFF</code></span></li>
-                <li><span className="co-brand-swatch co-brand-swatch-black" aria-hidden="true" /><span>Black<code>#000000</code></span></li>
               </ul>
             </div>
           </div>
