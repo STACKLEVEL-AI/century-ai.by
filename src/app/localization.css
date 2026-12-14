@@ -6,6 +6,21 @@ html:is([lang="ru"], [lang="be"]) :is(h1, h2, h3, h4, p, figcaption, button, sum
 html:is([lang="ru"], [lang="be"]) :is(.co-text-link, .btn, .co-guide-meta, .co-filters) { flex-wrap: wrap; }
 /* Favorit's supplied file is Latin-only; keep one consistent Cyrillic face. */
 html:is([lang="ru"], [lang="be"]) { --font-localized-heading: var(--font-inter); }
+/* Uppercase homepage copy keeps whole words and fits both Cyrillic headlines. */
+html:is([lang="ru"], [lang="be"]) .century-home .hero-copy { text-transform: uppercase; }
+html:is([lang="ru"], [lang="be"]) .century-home .hero-copy :is(h1, p, .btn) {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+html:is([lang="ru"], [lang="be"]) .century-home .hero-copy h1 {
+  font-size: clamp(44px, 6.1vw, 88px);
+  text-wrap: balance;
+}
+html:is([lang="ru"], [lang="be"]) .century-home .hero-copy h1 > span { white-space: normal; }
+@media (max-width: 640px) {
+  html:is([lang="ru"], [lang="be"]) .century-home .hero-copy h1 { font-size: clamp(30px, 7vw, 44px); }
+}
 .bilingual-error { max-width: 960px; min-height: 100svh; margin-inline: auto; padding: clamp(96px, 18vh, 180px) 24px; }
 .bilingual-error .error-brand { display: inline-flex; margin-bottom: 48px; }
 .bilingual-error section { margin-bottom: 48px; }

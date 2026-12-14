@@ -10,6 +10,7 @@
     "check:export": "node scripts/verify-export.mjs",
     "test:e2e": "playwright test",
     "assets:og": "node scripts/create-og.mjs",
+    "assets:brand": "node scripts/create-brand-assets.mjs",
     "assets:film": "node scripts/create-enterprise-film.mjs",
     "localize": "node scripts/i18n/generate.mjs",
     "predev": "npm run localize",
