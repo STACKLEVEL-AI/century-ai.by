@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function GlobalNotFound() {
   return <Document locale={defaultLocale}>
     <main className="bilingual-error" id="main-content">
-      <a className="error-brand" href="/" aria-label="Century home"><img src="/brand/century-logo.svg" width="221" height="58" alt="Century" /></a>
+      <a className="error-brand" href="/" aria-label={localeSettings[defaultLocale].notFound.homeLabel}><img src="/brand/century-logo.svg" width="221" height="58" alt="Century" /></a>
       {locales.map(locale => {
         const copy = localeSettings[locale].notFound;
         const isDefault = locale === defaultLocale;

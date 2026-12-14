@@ -17,7 +17,7 @@ npm run dev
 npm run build
 ```
 
-The publishable website is written to `out/`. The postbuild script adds `CNAME`, `.nojekyll` and compatibility redirects from `/ai-os/` to `/platform/` in English and under `/de/`, `/pl/`, `/uk/`, `/fr/`, `/be/`, `/it/`, `/es/`, `/sr/`, `/nl/`, `/ro/` and `/cs/`. Each redirect preserves query parameters and fragments. Serve this directory with a static web server.
+The publishable website is written to `out/`. The postbuild script adds `CNAME`, `.nojekyll` and compatibility redirects from `/ai-os/` to `/platform/` in Russian at the root and in Belarusian under `/be/`. Each redirect preserves query parameters and fragments. Serve this directory with a static web server.
 
 ## Deployment
 
@@ -36,28 +36,30 @@ In the repository's Pages settings, select **GitHub Actions** and keep the custo
 | Guides | `/blog/` and four articles |
 | Website information | `/privacy/` |
 
-Together with the homepage, these form 26 content routes per language. English keeps the original URLs; German, Polish, Ukrainian, French, Belarusian, Italian, Spanish, Serbian, Dutch, Romanian and Czech mirror them under `/de/`, `/pl/`, `/uk/`, `/fr/`, `/be/`, `/it/`, `/es/`, `/sr/`, `/nl/`, `/ro/` and `/cs/`, for **312 content pages** in total. The route registry is [src/lib/routes.ts](src/lib/routes.ts). The export also includes a global 404 page with English, German, Polish, Ukrainian, French, Belarusian, Italian, Spanish, Serbian, Dutch, Romanian and Czech recovery links, a sitemap and a robots file.
+Together with the homepage, these form 26 content routes per language. Russian is the default at the original root URLs; Belarusian mirrors every route under `/be/`, for **52 content pages** in total. The route registry is [src/lib/routes.ts](src/lib/routes.ts). The export also includes a bilingual global 404 page, sitemap and robots file.
 
 ## Languages
 
-The EN / DE / FR / BE / ES / IT / NL / PL / CS / RO / SR / UK menu links to the equivalent page in each language. Native links work without JavaScript; with JavaScript, switching also retains the current query and fragment. The URL selects the language, with no preference stored in cookies or browser storage. Serbian uses Latin script and ekavica under `/sr/`, with the native label `Srpski`. Dutch uses lowercase `u/uw` under `/nl/`, with the native label `Nederlands`. Romanian uses polite plural address under `/ro/`, with the native label `Română` and Romanian diacritics. Czech uses `/cs/` and the native label `Čeština`. Every version is rendered to static HTML, including its document language, canonical URL, reciprocal `en`, `de`, `pl`, `uk`, `fr`, `be`, `it`, `es`, `sr`, `nl`, `ro`, `cs` and `x-default` alternates, metadata and social preview. Product screenshots remain authentic; their captions and alternative text are localized.
+The language menu contains **Русский** first and **Беларуская** second. Russian is served at `/`, `/platform/` and the other original URLs. Belarusian is served at `/be/`, `/be/platform/` and the equivalent prefixed URLs. No other language version is generated or advertised. Native links work without JavaScript; with JavaScript, switching also retains the current query and fragment. The URL selects the language, with no preference stored in cookies or browser storage.
 
-Maintain structure and English content in `src/app/(en)/`, `src/components/` and `src/lib/`. All translations now use one compiler, `scripts/i18n/generate.mjs`, and the same catalog format in `src/locales/{de,pl,uk,fr,be,it,es,sr,nl,ro,cs}/`. Each language has `messages.json`, `assets.json` and `keep.json`. Keys identify the real source path and the complete English message; contextual field overrides handle grammar. Do not edit generated source or translate IDs, slugs, keyboard commands and official product names.
+Both versions are rendered to static HTML, including document language, canonical URLs, reciprocal `ru`, `be` and `x-default` alternates, metadata and social previews. Product screenshots remain authentic; captions and alternative text are localized.
 
-`src/locales/config.json` is the shared language registry for native labels, social previews, metadata locale codes, guide-count grammar, legacy redirects and error-page copy. `npm run localize` validates every catalog before generating routes, components and SVG diagrams for all eleven translations. Development, builds and type checks invoke it automatically. Missing translations, stale entries and mismatched template placeholders stop generation. `npm run locales:check` performs the same preflight without writing files.
+Maintain page templates in `src/templates/app/`, shared component templates in `src/components/` and content in `src/lib/`. Their English message keys are authoring input outside the public route tree. `scripts/i18n/generate.mjs` compiles **both** Russian and Belarusian from reviewed `src/locales/{ru,be}/` catalogs. Each catalog has `messages.json`, `assets.json` and `keep.json`. Do not edit generated source or translate IDs, slugs, keyboard commands and official product names.
+
+`src/locales/config.json` is the shared registry for language labels, social previews, metadata locale codes, guide-count grammar, redirects and error-page copy. `npm run localize` validates both catalogs before writing routes, modules, SVG diagrams and social previews. Missing translations, stale entries and mismatched template placeholders stop generation. `npm run locales:check` performs the same preflight without writing files.
 
 Run checks locally:
 
 ```bash
 npm run test:i18n       # compiler, URL, metadata and plural-rule regressions
-npm run locales:check  # read-only validation of all catalogs
+npm run locales:check  # read-only validation of both catalogs
 npm run typecheck
 npm run build
-npm run check:export   # inspect all 312 pages, metadata, links and assets
-npm run test:e2e       # optional local browser suite for all twelve languages
+npm run check:export   # inspect all 52 pages, metadata, links and assets
+npm run test:e2e       # optional Russian/Belarusian browser suite
 ```
 
-The twelve route groups have independent root layouts so `lang` is correct before JavaScript runs. GitHub Pages serves one global `404.html` with recovery copy and homepage links for all twelve languages. Inter includes Latin, Latin Extended and Cyrillic; Ukrainian and Belarusian headings use it consistently where the supplied Favorit font has no Cyrillic glyphs. The footer signature `WE LEAVE IN THE AI CENTURY` remains fixed English brand wording. See [Localization](docs/localization.md) for the catalog format and workflow.
+The two generated route groups have independent root layouts so `lang` is correct before JavaScript runs. GitHub Pages serves one global `404.html` with Russian and Belarusian recovery links. Both languages use the Cyrillic-capable Inter font where the supplied Favorit font has no Cyrillic glyphs. The footer signature `WE LEAVE IN THE AI CENTURY` remains fixed brand wording. See [Localization](docs/localization.md) for the catalog format and workflow.
 
 Contact and profile destinations are defined in [src/lib/site.ts](src/lib/site.ts). Navigation, industry content and article content live in `src/lib/`.
 
@@ -65,12 +67,12 @@ Contact and profile destinations are defined in [src/lib/site.ts](src/lib/site.t
 
 | Directory | Contents |
 | --- | --- |
-| `src/app/(en)/` | Maintained page structure and English content |
+| `src/templates/app/` | Maintained page templates and source message keys; no public routes |
 | `src/app/` | Language root layouts, global error page, metadata routes and shared styles |
 | `src/components/` | Navigation, page sections and interactive elements |
 | `src/lib/` | Content, site settings and media metadata |
 | `src/locales/config.json` | Shared locale registry |
-| `src/locales/{de,pl,uk,fr,be,it,es,sr,nl,ro,cs}/` | Reviewed messages, diagrams and explicit preserved terms |
+| `src/locales/{ru,be}/` | Reviewed messages, diagrams and explicit preserved terms |
 | `public/` | Local images, video, brand assets and fonts |
 | `scripts/` | Localization generation, export packaging and asset maintenance |
 

@@ -1,5 +1,5 @@
 {
-  "src/app/(en)/about-us/page.tsx": {
+  "src/templates/app/about-us/page.tsx": {
     "A business workshop around a whiteboard": "Удзельнікі дзелавога семінара каля дошкі",
     "A closer look at Century": "Бліжэйшае знаёмства з Century",
     "A useful starting point": "З чаго варта пачаць",
@@ -47,10 +47,10 @@
     "Three stages connect business intent, implementation and the evidence needed to improve": "Тры этапы звязваюць бізнес-мэты, укараненне і сведчанні, неабходныя для ўдасканалення",
     "Useful AI starts with a business process and a team that can own it.": "Карысны ШІ пачынаецца з бізнес-працэсу і каманды, якая можа ўзяць за яго адказнасць."
   },
-  "src/app/(en)/agents/page.tsx": {
+  "src/templates/app/agents/page.tsx": {
     "Build no-code and multi-agent workflows grounded in company knowledge, with document permissions, source references, APIs and MCP integrations": "Стварайце працоўныя працэсы без кода і з некалькімі агентамі на аснове ведаў кампаніі, з правамі доступу да дакументаў, спасылкамі на крыніцы, API і інтэграцыямі MCP"
   },
-  "src/app/(en)/ai-gateway/page.tsx": {
+  "src/templates/app/ai-gateway/page.tsx": {
     "A separate model layer": "Асобны ўзровень мадэляў",
     "AI gateway capabilities": "Магчымасці шлюза ШІ",
     "Apply your access rules": "Ужывайце свае правілы доступу",
@@ -84,7 +84,7 @@
     "to the model layer": "да ўзроўню мадэляў",
     "Visible operating costs": "Празрыстыя выдаткі на эксплуатацыю"
   },
-  "src/app/(en)/ai-transformation/page.tsx": {
+  "src/templates/app/ai-transformation/page.tsx": {
     "A clear decision at every step": "Зразумелае рашэнне на кожным кроку",
     "A shared register, clear owners and a next action": "Агульны рэестр, вызначаныя адказныя і наступнае дзеянне",
     "Actual impact feeds the next decision": "Фактычны эфект вызначае наступнае рашэнне",
@@ -129,7 +129,7 @@
     "Through practical work and mentoring, your team takes forward the templates, tests and operating rules it will use to maintain current workflows and build the next ones.": "Дзякуючы практычнай працы і настаўніцтву ваша каманда атрымлівае шаблоны, тэсты і правілы эксплуатацыі для суправаджэння наяўных працоўных працэсаў і стварэння новых.",
     "worth changing": "якую варта змяніць"
   },
-  "src/app/(en)/blog/[slug]/page.tsx": {
+  "src/templates/app/blog/[slug]/page.tsx": {
     "A practical guide by Century": "Практычны дапаможнік ад Century",
     "All Century guides": "Усе дапаможнікі Century",
     "Another useful perspective": "Яшчэ адзін карысны погляд",
@@ -144,7 +144,7 @@
     "Take this into the conversation": "Вазьміце гэта за аснову размовы",
     "Use these questions as a starting point, then agree the details for your own workflow and environment": "Пачніце з гэтых пытанняў, а затым узгадніце дэталі для свайго працоўнага працэсу і асяроддзя"
   },
-  "src/app/(en)/blog/page.tsx": {
+  "src/templates/app/blog/page.tsx": {
     "Better starting points": "Лепшая аснова для пачатку",
     "Bring the questions these guides raise to a conversation with Vitali. Explore what a useful first project could look like for your team": "Абмяркуйце з Віталем пытанні, якія ўзнімаюць гэтыя дапаможнікі. Разам вызначце, якім можа быць карысны першы праект для вашай каманды",
     "Century guides": "Дапаможнікі Century",
@@ -162,7 +162,7 @@
     "Useful ideas": "Карысныя ідэі",
     "Your next chapter": "Ваш наступны раздзел"
   },
-  "src/app/(en)/careers/page.tsx": {
+  "src/templates/app/careers/page.tsx": {
     "A little context helps": "Крыху кантэксту дапаможа",
     "A project that shows your approach": "Праект, які паказвае ваш падыход",
     "A public project link is enough. Leave sensitive documents and identification details out of the initial conversation.": "Спасылкі на публічны праект дастаткова. Не дасылайце канфідэнцыяльныя дакументы і ідэнтыфікацыйныя звесткі ў першай размове.",
@@ -202,7 +202,7 @@
     "you like to build": "вам падабаецца ствараць",
     "Your introduction": "Знаёмства з вамі"
   },
-  "src/app/(en)/contact/page.tsx": {
+  "src/templates/app/contact/page.tsx": {
     "A few things": "Некалькі рэчаў,",
     "A short description is enough to start. Keep confidential files out of the first message.": "Для пачатку дастаткова кароткага апісання. Не дасылайце канфідэнцыяльныя файлы ў першым паведамленні.",
     "A useful starting point": "З чаго варта пачаць",
@@ -235,7 +235,7 @@
     "with a conversation": "з размовы",
     "You choose what to share": "Вы выбіраеце, чым падзяліцца"
   },
-  "src/app/(en)/deployment/page.tsx": {
+  "src/templates/app/deployment/page.tsx": {
     "A ready platform, connected to your systems. Build the first workflows with Century, test them on your tasks and give your team the skills to run them": "Гатовая платформа, падключаная да вашых сістэм. Стварайце першыя працоўныя працэсы з Century, правярайце іх на сваіх задачах і давайце камандзе навыкі для іх эксплуатацыі",
     "A service assistant needs the right documents and permissions. A document workflow needs reliable extraction and a point for human review. We define the useful result with its owner, then connect it to the systems the team uses": "Асістэнту службы падтрымкі патрэбныя адпаведныя дакументы і правы доступу. Працэсу апрацоўкі дакументаў — надзейнае выманне даных і этап праверкі чалавекам. Мы вызначаем карысны вынік разам з уладальнікам працэсу, а затым звязваем яго з сістэмамі, якімі карыстаецца каманда",
     "A team reviewing a workflow together at a workshop table": "Каманда разам разглядае працоўны працэс за сталом на семінары",
@@ -277,18 +277,18 @@
     "Your servers or rented infrastructure": "Вашы серверы або арандаваная інфраструктура",
     "Your team starts building on Century. We train your developers, advise on architecture and help with difficult integrations and new connectors": "Ваша каманда пачынае распрацоўку на Century. Мы навучаем вашых распрацоўшчыкаў, кансультуем па архітэктуры і дапамагаем са складанымі інтэграцыямі і новымі канектарамі"
   },
-  "src/app/(en)/industries/page.tsx": {
+  "src/templates/app/industries/page.tsx": {
     "AI by Industry": "ШІ для галін",
     "Explore practical Century AI workflows for banking, telecommunications, healthcare, utilities, insurance, retail and airlines.": "Пазнаёмцеся з практычнымі працоўнымі працэсамі з ШІ на базе Century для банкаў, тэлекамунікацый, аховы здароўя, камунальных паслуг, страхавання, рознічнага гандлю і авіякампаній."
   },
-  "src/app/(en)/not-found.tsx": {
+  "src/templates/app/not-found.tsx": {
     "404 / A different direction": "404 / Іншы напрамак",
     "Back to Century": "Вярнуцца да Century",
     "Explore the platform": "Пазнаёмцеся з платформай",
     "Page not found": "Старонка не знойдзена",
     "This page may have moved. There’s still plenty to explore — from the platform to the people behind it": "Магчыма, гэтая старонка змяніла адрас. Тут яшчэ шмат цікавага — ад платформы да людзей, якія яе ствараюць"
   },
-  "src/app/(en)/platform/page.tsx": {
+  "src/templates/app/platform/page.tsx": {
     "A cycle of improvement": "Цыкл удасканалення",
     "A shared automation backlog": "Агульны спіс задач аўтаматызацыі",
     "Acceptance before expansion": "Прыёмка перад пашырэннем",
@@ -338,7 +338,7 @@
     "Workflows": "Працоўныя працэсы",
     "Your infrastructure, access rules and acceptance criteria shape each deployment": "Ваша інфраструктура, правілы доступу і крытэрыі прыёмкі вызначаюць кожнае разгортванне"
   },
-  "src/app/(en)/press/page.tsx": {
+  "src/templates/app/press/page.tsx": {
     "A clear introduction": "Знаёмства",
     "About the company": "Пра кампанію",
     "Accent blue": "Акцэнтны сіні",
@@ -378,7 +378,7 @@
     "White SVG": "Белы SVG",
     "wordmark": "Century"
   },
-  "src/app/(en)/privacy/page.tsx": {
+  "src/templates/app/privacy/page.tsx": {
     "A choice to connect": "Вы самі вырашаеце звязацца",
     "A message you send through Telegram is handled within that service and is subject to its own privacy practices. Start with a short description of your enquiry. Confidential documents or sensitive personal information are not needed for an initial conversation.": "Паведамленне, якое вы дасылаеце праз Telegram, апрацоўваецца ў межах гэтага сэрвісу і падпарадкоўваецца яго ўласным правілам прыватнасці. Пачніце з кароткага апісання свайго запыту. Для першай размовы не патрэбныя канфідэнцыяльныя дакументы або адчувальныя персанальныя звесткі.",
     "A question about this website?": "Ёсць пытанне пра гэты сайт?",
@@ -416,7 +416,7 @@
     "When you choose to contact us": "Калі вы вырашаеце звязацца з намі",
     "with clarity": "з яснасці"
   },
-  "src/app/(en)/security/page.tsx": {
+  "src/templates/app/security/page.tsx": {
     "A closed deployment can use local models and operate without external API or cloud calls. If an external model is selected, the allowed data and processing route are defined explicitly.": "Закрытае разгортванне можа выкарыстоўваць лакальныя мадэлі і працаваць без зваротаў да знешніх API або воблачных сэрвісаў. Калі выбрана знешняя мадэль, дазволеныя даныя і маршрут апрацоўкі вызначаюцца яўна.",
     "A few practical questions": "Некалькі практычных пытанняў",
     "A meaningful review point": "Асэнсаваны этап праверкі",
@@ -482,7 +482,7 @@
     "Your boundaries": "Вашы межы",
     "Your environment": "Ваша асяроддзе"
   },
-  "src/app/(en)/systems/page.tsx": {
+  "src/templates/app/systems/page.tsx": {
     "Turn business requests into tested workflows through specification, development and governance, connecting company knowledge, agents and existing systems": "Ператварайце бізнес-запыты ў правераныя працоўныя працэсы праз спецыфікацыю, распрацоўку і кіраванне, звязваючы веды кампаніі, агентаў і наяўныя сістэмы"
   },
   "src/lib/articles.ts": {

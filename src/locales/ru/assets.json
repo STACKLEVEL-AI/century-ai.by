@@ -1,0 +1,110 @@
+{
+  "public/media/century/diagrams/industry-deployment.svg": {
+    "A useful workflow, built together": "Полезный процесс, созданный вместе",
+    "Agree the boundaries": "Согласуйте границы",
+    "Build": "Разработка",
+    "Build the workflow": "Создайте рабочий процесс",
+    "Connect the pieces": "Соедините компоненты",
+    "Define the work": "Определите задачу",
+    "Delivery with ownership": "Реализация с ответственностью",
+    "DELIVERY WITH OWNERSHIP": "РЕАЛИЗАЦИЯ С ОТВЕТСТВЕННОСТЬЮ",
+    "Four connected stages move from scoping a useful workflow through building, validation and handover to the team.": "Четыре связанных этапа ведут от определения рабочего процесса через разработку и проверку к передаче команде.",
+    "Handover": "Передача",
+    "Learn from each step, improve the next": "Учитесь на каждом шаге, улучшайте следующий",
+    "Make ownership clear": "Определите ответственных",
+    "Refine with the team": "Совершенствуйте вместе с командой",
+    "Review the result": "Проверьте результат",
+    "Scope": "Рамки работ",
+    "Support daily use": "Поддерживайте ежедневную работу",
+    "Validate": "Проверка"
+  },
+  "public/media/century/diagrams/industry-frontier.svg": {
+    "A clear scope": "Чёткие рамки задачи",
+    "A defined task flows through an AI response to human review. Source quality, accuracy and scope provide three checks.": "Определённая задача проходит через ответ ИИ к проверке человеком. Качество источников, точность и рамки задачи — три критерия проверки.",
+    "Accuracy": "Точность",
+    "AI": "ИИ",
+    "AI response": "Ответ ИИ",
+    "AI with a review path": "ИИ с этапом проверки",
+    "Approved knowledge": "Проверенные знания",
+    "Check the result": "Проверьте результат",
+    "Decide the next step": "Определите следующий шаг",
+    "Defined task": "Определённая задача",
+    "EVALUATE BEFORE EXPANDING": "ОЦЕНИВАЙТЕ ПЕРЕД МАСШТАБИРОВАНИЕМ",
+    "Evidence included": "С подтверждениями",
+    "Human review": "Проверка человеком",
+    "Limitations visible": "Ограничения видны",
+    "Scope": "Рамки задачи",
+    "Source quality": "Качество источников"
+  },
+  "public/media/century/diagrams/industry-governance.svg": {
+    "Access permissions": "Права доступа",
+    "Access permissions, approved sources and human approval connect to a controlled workflow with a named owner.": "Права доступа, утверждённые источники и согласование человеком объединяются в управляемый процесс с назначенным ответственным.",
+    "Approved sources": "Утверждённые источники",
+    "Clear boundaries, accountable decisions": "Чёткие границы, ответственные решения",
+    "Control by design": "Контроль в основе",
+    "CONTROL BY DESIGN": "КОНТРОЛЬ В ОСНОВЕ",
+    "Controlled workflow": "Управляемый процесс",
+    "Human approval": "Согласование человеком",
+    "Traceable work, with a named owner": "Прозрачная работа с назначенным ответственным"
+  },
+  "public/media/century/diagrams/industry-platform.svg": {
+    "Approved sources": "Утверждённые источники",
+    "Century connects approved sources, workflows and existing systems with people, controlled actions and useful outcomes.": "Century связывает утверждённые источники, рабочие процессы и существующие системы с людьми, контролируемыми действиями и полезными результатами.",
+    "CONNECTED WORK": "СОГЛАСОВАННАЯ РАБОТА",
+    "Controlled actions": "Контролируемые действия",
+    "Existing systems": "Существующие системы",
+    "Knowledge · Workflows · People": "Знания · Процессы · Люди",
+    "One connected workspace": "Единое рабочее пространство",
+    "One place to bring work together": "Одно пространство для совместной работы",
+    "People & review": "Люди и проверка",
+    "Useful outcomes": "Полезные результаты",
+    "Your workflows": "Ваши рабочие процессы"
+  },
+  "public/media/century/diagrams/platform-data.svg": {
+    "Defined data paths": "Заданные маршруты данных",
+    "Three information sources pass through a bounded processing layer before reaching approved destinations.": "Три источника информации проходят через слой обработки с заданными границами, прежде чем данные поступают утверждённым получателям."
+  },
+  "public/media/century/diagrams/platform-security.svg": {
+    "Access boundaries and review": "Границы доступа и проверка",
+    "People and systems enter a defined boundary through reviewed access points, represented by a central shield and an audit trail.": "Люди и системы входят в заданный контур через проверенные точки доступа, обозначенные центральным щитом и журналом аудита."
+  },
+  "public/media/industries/airlines/platform.svg": {
+    "Case management": "Обработка обращений",
+    "Century Airlines platform": "Платформа Century для авиакомпаний",
+    "Century connects Passengers, Service teams, Claims with Journey records, Service policies, Case management.": "Century связывает пассажиров, службы обслуживания и претензии с данными о поездках, правилами обслуживания и обработкой обращений.",
+    "Claims": "Претензии",
+    "Journey records": "Данные о поездках",
+    "Passengers": "Пассажиры",
+    "Service policies": "Правила обслуживания",
+    "Service teams": "Службы обслуживания"
+  },
+  "public/media/industries/healthcare/platform.svg": {
+    "Administration": "Администрация",
+    "Care teams": "Медицинские команды",
+    "Century connects Care teams, Administration, Internal services with Clinical records, Scheduling, Finance.": "Century связывает медицинские команды, администрацию и внутренние службы с медицинскими записями, расписанием и финансами.",
+    "Century Healthcare platform": "Платформа Century для здравоохранения",
+    "Clinical records": "Медицинские записи",
+    "Finance": "Финансы",
+    "Internal services": "Внутренние службы",
+    "Scheduling": "Планирование"
+  },
+  "public/media/industries/utilities/platform.svg": {
+    "Billing": "Выставление счетов",
+    "Billing records": "Расчётные данные",
+    "Case management": "Обработка обращений",
+    "Century connects Service, Field teams, Billing with Case management, Knowledge base, Billing records.": "Century связывает обслуживание, выездные бригады и выставление счетов с обработкой обращений, базой знаний и расчётными данными.",
+    "Century Utilities platform": "Платформа Century для коммунальных служб",
+    "Field teams": "Выездные бригады",
+    "Knowledge base": "База знаний",
+    "Service": "Обслуживание"
+  },
+  "public/media/insurance/platform.svg": {
+    "Century insurance platform": "Платформа Century для страхования",
+    "Core systems": "Основные системы",
+    "Health": "Здоровье",
+    "Life": "Жизнь",
+    "P&C": "Имущество и ответственность",
+    "Policy systems": "Системы учёта полисов",
+    "Property, life and health workflows connected to Century, policy systems, CRM and core systems.": "Процессы страхования имущества, жизни и здоровья, связанные с Century, системами учёта полисов, CRM и основными системами."
+  }
+}
